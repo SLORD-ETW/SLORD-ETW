@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bluetooth, BLE and Wi-Fi standards</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1d2330; --muted:#5b6475; --accent:#1f6f8b; --soft:#eef5f8; --line:#d5dde5; --warn:#8a5a00; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: var(--accent); }
+  h2 { font-size: 14.5pt; margin: 18pt 0 6pt; color: var(--accent); border-bottom: 1.5pt solid var(--accent); padding-bottom: 2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 4pt 0 6pt; }
+  ul, ol { margin: 3pt 0 7pt; padding-left: 16pt; }
+  li { margin: 1.5pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 9pt; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid var(--line); padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f3f5f8; padding: 0 2pt; border-radius: 2pt; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; line-height: 1.38; background: #f3f5f8; border: 0.6pt solid var(--line); border-radius: 3pt; padding: 6pt 8pt; margin: 5pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+  .sub { color: var(--muted); font-size: 11pt; margin-bottom: 10pt; }
+  .meta { display: flex; gap: 8pt; flex-wrap: wrap; margin: 8pt 0 4pt; }
+  .meta span { background: var(--soft); border-radius: 10pt; padding: 2pt 9pt; font-size: 9pt; }
+  .box { border-left: 3pt solid var(--accent); background: var(--soft); padding: 5pt 9pt; margin: 7pt 0; break-inside: avoid; }
+  .warn { border-left-color: #c98a00; background: var(--warnbg); }
+  .ex { border: 0.8pt dashed var(--accent); border-radius: 3pt; padding: 5pt 9pt; margin: 7pt 0; break-inside: avoid; }
+  .ex b.t { color: var(--accent); }
+  .block { break-before: page; }
+  .tag { display:inline-block; font-size: 8.5pt; color:#fff; background: var(--accent); border-radius: 8pt; padding: 0 7pt; margin-left: 6pt; vertical-align: 2pt; }
+  .check li { list-style: none; margin-left: -12pt; }
+  .check li::before { content: "☐  "; }
+  .small { font-size: 8.8pt; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+</style>
+</head>
+<body>
+
+<h1>Bluetooth, BLE and Wi-Fi</h1>
+<div class="sub">The wireless standards behind ESP32 projects, phones and the van: what they are, how they differ, and which to use.</div>
+<div class="meta">
+  <span>Companion to "Microcontrollers on a flight"</span>
+  <span>About 3 hours</span>
+  <span>Offline</span>
+  <span>Answers at the back</span>
+</div>
+
+<div class="box">
+<b>Why this matters.</b> Almost every device in your van plan talks over radio: Victron devices broadcast over
+<b>BLE</b>, the head unit and Fire Stick use <b>Wi-Fi</b> and <b>Bluetooth</b>, and the ESP32 node must handle Wi-Fi and BLE on
+<b>one shared radio</b>. Knowing the standards explains why the head unit's Bluetooth is weak, why ESP32s refuse
+5 GHz networks, and where to put the ESP32.
+</div>
+
+<h2>Contents</h2>
+<table>
+<tr><th>#</th><th>Section</th><th>Time</th></tr>
+<tr><td>1</td><td>Radio basics you need first</td><td>20 min</td></tr>
+<tr><td>2</td><td>Bluetooth Classic vs Bluetooth Low Energy</td><td>20 min</td></tr>
+<tr><td>3</td><td>How BLE works: advertising, GAP, GATT</td><td>40 min</td></tr>
+<tr><td>4</td><td>Bluetooth versions 4.0 → 6.0</td><td>20 min</td></tr>
+<tr><td>5</td><td>Wi-Fi generations: 802.11b → Wi-Fi 7</td><td>25 min</td></tr>
+<tr><td>6</td><td>Wi-Fi bands, channels and security</td><td>25 min</td></tr>
+<tr><td>7</td><td>Other radios: ESP-NOW, Zigbee/Thread/Matter, LoRa, HaLow</td><td>15 min</td></tr>
+<tr><td>8</td><td>ESP32 radios, and applying it all to the van</td><td>20 min</td></tr>
+<tr><td>9</td><td>Answers</td><td>15 min</td></tr>
+</table>
+
+<!-- 1 -->
+<h2 class="block">1 · Radio basics you need first <span class="tag">20 min</span></h2>
+
+<h3>Frequency, bandwidth, data rate</h3>
+<ul>
+  <li><b>Frequency</b> is where in the spectrum a radio transmits: 2.4 GHz, 5 GHz, 6 GHz, or sub-GHz (868 MHz in Europe).</li>
+  <li><b>Channel width (bandwidth)</b> is how wide a slice it uses: BLE 2 MHz; Wi-Fi 20, 40, 80, 160 or 320 MHz. Wider means faster, but fewer channels fit and there's more chance of interference.</li>
+  <li><b>Modulation</b> is how bits are packed into the wave. Denser schemes (for example 1024-QAM or 4096-QAM in Wi-Fi 6/7) are faster but need a strong, clean signal.</li>
+</ul>
+
+<h3>The physics trade-offs</h3>
+<table>
+<tr><th>Lower frequency (sub-GHz, 2.4 GHz)</th><th>Higher frequency (5 GHz, 6 GHz)</th></tr>
+<tr><td>Longer range, passes walls and bodies better</td><td>Shorter range, blocked more easily</td></tr>
+<tr><td>Less spectrum, so fewer and narrower channels and slower speeds</td><td>More spectrum, so wide channels and faster speeds</td></tr>
+<tr><td>Crowded: Wi-Fi, Bluetooth, microwaves, baby monitors</td><td>Quieter</td></tr>
+</table>
+
+<h3>Signal strength: RSSI and dBm</h3>
+<ul>
+  <li>Received signal is measured in <b>dBm</b>, a negative number. <b>Closer to zero is stronger.</b></li>
+  <li>Every <b>3 dB</b> is double or half the power; every <b>10 dB</b> is ×10 or ÷10.</li>
+</ul>
+<table>
+<tr><th>RSSI</th><th>Quality (Wi-Fi or BLE)</th></tr>
+<tr><td>−30 to −55 dBm</td><td>Excellent</td></tr>
+<tr><td>−55 to −67 dBm</td><td>Good: reliable for streaming</td></tr>
+<tr><td>−67 to −80 dBm</td><td>Weak: fine for sensors, poor for video</td></tr>
+<tr><td>below −85 dBm</td><td>Unusable or dropping</td></tr>
+</table>
+
+<div class="box warn"><b>Vans are Faraday cages.</b> A steel body blocks radio well. Radios inside talk to each other
+fine, but signals in or out (a phone outside, a sensor under the floor, the 5G antenna) are heavily weakened.
+Antenna placement matters more than the standard.</div>
+
+<h3>The 2.4 GHz band is shared</h3>
+<p>Wi-Fi (2.4 GHz), Bluetooth Classic, BLE, Zigbee, Thread, ESP-NOW and microwave ovens all use <b>2.400–2.4835 GHz</b>.
+They coexist with tricks: Bluetooth <b>hops</b> between channels many times a second and avoids busy ones; Wi-Fi
+<b>listens before transmitting</b>. A busy 2.4 GHz Wi-Fi network still slows Bluetooth down.</p>
+
+<div class="ex"><b class="t">Exercises 1</b>
+<ol>
+<li>Device A shows −48 dBm and device B shows −78 dBm. Which is stronger, and by roughly how many times in power?</li>
+<li>Why might a temperature sensor under the van floor work on 868 MHz but struggle on 2.4 GHz?</li>
+<li>Name three things in a van that share the 2.4 GHz band.</li>
+</ol></div>
+
+<!-- 2 -->
+<h2 class="block">2 · Bluetooth Classic vs Bluetooth Low Energy <span class="tag">20 min</span></h2>
+<p>"Bluetooth" is really <b>two different radio systems</b> under one brand. They share the 2.4 GHz band and often the same chip, but they <b>can't talk to each other</b>.</p>
+
+<table>
+<tr><th></th><th>Bluetooth Classic (BR/EDR)</th><th>Bluetooth Low Energy (BLE, "Bluetooth Smart")</th></tr>
+<tr><td>Introduced</td><td>1999 (v1.0); EDR in v2.0 (2004)</td><td>v4.0 (2010)</td></tr>
+<tr><td>Data rate</td><td>1 Mbps (BR), 2–3 Mbps (EDR)</td><td>1 Mbps; 2 Mbps (v5); 125/500 kbps long range (v5)</td></tr>
+<tr><td>Channels</td><td>79 × 1 MHz</td><td>40 × 2 MHz (3 for advertising, 37 for data)</td></tr>
+<tr><td>Model</td><td>Always connected, continuous streams</td><td>Short bursts; mostly asleep; can broadcast without connecting</td></tr>
+<tr><td>Power</td><td>Tens of mA while connected</td><td>Average microamps to a few mA. A coin cell can last months or years.</td></tr>
+<tr><td>Typical use</td><td>Audio (A2DP music, HFP calls), car kits, serial (SPP)</td><td>Sensors, fitness, Victron, smart locks, beacons, Find My / tags</td></tr>
+<tr><td>Audio</td><td>Yes (SBC, AAC, aptX, LDAC codecs)</td><td>Yes since <b>LE Audio</b> (v5.2+, LC3 codec, Auracast broadcast)</td></tr>
+</table>
+
+<ul>
+  <li><b>"Dual mode"</b> devices (phones, laptops, the classic ESP32) support both.</li>
+  <li><b>Newer ESP32 chips (S3, C3, C6) are BLE-only.</b> They can't do Classic audio streaming (A2DP) or SPP serial.</li>
+  <li>Your <b>head unit's weak Bluetooth</b> is usually a cheap combined Wi-Fi/BT chip with a small internal antenna, inside a metal dash. Both radios also share time on 2.4 GHz.</li>
+</ul>
+
+<div class="ex"><b class="t">Exercises 2</b>
+<ol>
+<li>You want an ESP32 to play music to a Bluetooth speaker. Which ESP32 variant works, and which don't?</li>
+<li>Why can a Victron SmartShunt run Bluetooth all the time without noticeably draining your battery?</li>
+</ol></div>
+
+<!-- 3 -->
+<h2 class="block">3 · How BLE works: advertising, GAP, GATT <span class="tag">40 min</span></h2>
+
+<h3>Two ways to exchange data</h3>
+<div class="two">
+<div class="box"><b>1. Advertising (broadcast)</b><br>
+The device shouts small packets, every 20 ms up to 10 s, on the <b>3 advertising channels</b> (37, 38, 39).
+Anyone listening (<i>scanning</i>) receives them. <b>No connection or pairing is needed</b>, and any number of listeners
+can hear it at once.<br><i>Used by:</i> beacons, Victron Instant Readout, many cheap thermometers, Apple Find My.</div>
+<div class="box"><b>2. Connection</b><br>
+A central (phone, ESP32) connects to a peripheral (sensor). They agree a schedule and hop across the
+<b>37 data channels</b>, exchanging data at each <i>connection event</i>. It's two-way and reliable, but usually
+<b>one central at a time</b>.<br><i>Used by:</i> VictronConnect settings, fitness bands, smart locks.</div>
+</div>
+
+<h3>GAP: roles and discovery</h3>
+<table>
+<tr><th>GAP role</th><th>Does</th><th>Van example</th></tr>
+<tr><td>Broadcaster</td><td>Advertises only, never connects</td><td>Victron in Instant Readout mode</td></tr>
+<tr><td>Observer</td><td>Scans only</td><td>ESP32 reading Victron broadcasts</td></tr>
+<tr><td>Peripheral</td><td>Advertises and accepts connections</td><td>SmartShunt when VictronConnect connects</td></tr>
+<tr><td>Central</td><td>Scans and initiates connections</td><td>Your phone</td></tr>
+</table>
+<p>Advertising packets carry: flags, device name, service UUIDs, TX power, and often <b>manufacturer-specific data</b>.
+That last field starts with a 2-byte company ID (Victron's is <code>0x02E1</code>) followed by the manufacturer's own bytes.
+Legacy advertising payloads are <b>31 bytes</b>, so data must be compact.</p>
+
+<h3>GATT: the data model once connected</h3>
+<pre>Device (peripheral = GATT server)
+ └─ Service           e.g. Battery Service      UUID 0x180F
+     └─ Characteristic  e.g. Battery Level        UUID 0x2A19   value: 87 (%)
+          properties: Read / Write / Notify / Indicate
+          └─ Descriptor  e.g. 0x2902 (client turns notifications on/off)</pre>
+<ul>
+  <li><b>UUIDs:</b> 16-bit for standard services from the Bluetooth SIG (heart rate 0x180D, battery 0x180F); 128-bit for custom ones.</li>
+  <li><b>Read:</b> the client asks. <b>Write:</b> the client sets a value. <b>Notify:</b> the server pushes changes without acknowledgement. <b>Indicate:</b> the same, but acknowledged.</li>
+  <li>The phone app <b>nRF Connect</b> (Nordic) scans, shows advertisements and browses GATT. It's the best learning tool there is.</li>
+</ul>
+
+<h3>Security and pairing</h3>
+<table>
+<tr><th>Method</th><th>How</th><th>Protection against eavesdropping or man-in-the-middle</th></tr>
+<tr><td>Just Works</td><td>No user input</td><td>Encrypted, but no man-in-the-middle protection</td></tr>
+<tr><td>Passkey entry</td><td>Type a 6-digit code</td><td>Good (Victron uses a PIN)</td></tr>
+<tr><td>Numeric comparison</td><td>Both screens show a number, you confirm</td><td>Good (needs LE Secure Connections, v4.2+)</td></tr>
+<tr><td>Out of band</td><td>Keys exchanged another way, for example NFC</td><td>Good</td></tr>
+</table>
+<p><b>LE Legacy pairing</b> (v4.0/4.1) has known weaknesses. <b>LE Secure Connections</b> (v4.2+, elliptic-curve key exchange) is the one to want.
+<b>Bonding</b> means storing the keys so you don't pair again next time.</p>
+
+<h3>Case study: Victron Instant Readout</h3>
+<ol>
+  <li>The SmartShunt or MPPT puts its live values (voltage, current, state of charge…) into the <b>manufacturer data</b> of its advertisements, a few times a second.</li>
+  <li>The data is <b>encrypted</b> (AES) with a per-device key. VictronConnect shows the key under <i>Product info → Instant readout details</i>.</li>
+  <li>The ESP32 <b>only scans</b>: no connection or pairing, and any number of ESP32s or phones can listen, so it doesn't block VictronConnect.</li>
+  <li>ESPHome's Victron BLE component decrypts the packets using the MAC address and key you give it, and turns them into sensors.</li>
+</ol>
+
+<div class="ex"><b class="t">Exercises 3</b>
+<ol>
+<li>Why is advertising better than a connection for an ESP32 that reads three Victron devices?</li>
+<li>A heart-rate strap exposes service 0x180D with a characteristic that has the <i>Notify</i> property. What does the phone do to receive readings?</li>
+<li>Your legacy advertising packet already has 3 bytes of flags and a 12-byte device name. How many bytes remain for manufacturer data (including its 2-byte company ID and the length and type bytes)?</li>
+</ol></div>
+
+<!-- 4 -->
+<h2 class="block">4 · Bluetooth versions 4.0 → 6.0 <span class="tag">20 min</span></h2>
+<p>A version number says which features a chip <i>may</i> support. Many are optional, so check the specific device.</p>
+<table>
+<tr><th>Version</th><th>Year</th><th>Key additions</th></tr>
+<tr><td><b>4.0</b></td><td>2010</td><td><b>BLE introduced</b>: advertising, GATT, coin-cell power levels</td></tr>
+<tr><td>4.1</td><td>2013</td><td>Better coexistence with LTE; a device can be peripheral and central at once</td></tr>
+<tr><td><b>4.2</b></td><td>2014</td><td><b>LE Secure Connections</b>, larger packets (Data Length Extension, 251 bytes), privacy improvements. <i>Classic ESP32 = 4.2.</i></td></tr>
+<tr><td><b>5.0</b></td><td>2016</td><td><b>2M PHY</b> (double speed), <b>Coded PHY / long range</b> (125 or 500 kbps, about 2–4× range), <b>extended advertising</b> (larger, chained payloads). <i>ESP32-S3/C3 = 5.0.</i></td></tr>
+<tr><td>5.1</td><td>2019</td><td>Direction finding (angle of arrival/departure) for indoor positioning</td></tr>
+<tr><td>5.2</td><td>2020</td><td>Foundation for <b>LE Audio</b>: isochronous channels, LC3 codec, LE power control</td></tr>
+<tr><td>5.3</td><td>2021</td><td>Connection subrating, channel-classification improvements, efficiency. <i>ESP32-C6/H2 = 5.3.</i></td></tr>
+<tr><td>5.4</td><td>2023</td><td>Periodic advertising with responses (PAwR, used for electronic shelf labels), encrypted advertising data</td></tr>
+<tr><td><b>6.0</b></td><td>2024</td><td><b>Channel Sounding</b>: centimetre-level distance measurement between devices (for example digital car keys and finding items)</td></tr>
+</table>
+<div class="box"><b>LE Audio and Auracast</b> (from 5.2): music and calls over BLE with the more efficient <b>LC3</b> codec, hearing-aid support,
+and <b>Auracast</b> broadcast, where one transmitter streams to unlimited headphones (for example airport TVs and gyms). It's slowly replacing Classic audio.</div>
+
+<div class="ex"><b class="t">Exercises 4</b>
+<ol>
+<li>Which Bluetooth version first allows a long-range mode, and what's the trade-off?</li>
+<li>Your phone has Bluetooth 5.3 and the sensor has 4.2. Which features can the link use?</li>
+</ol></div>
+
+<!-- 5 -->
+<h2 class="block">5 · Wi-Fi generations: 802.11b → Wi-Fi 7 <span class="tag">25 min</span></h2>
+<p>Wi-Fi is the IEEE <b>802.11</b> family. In 2018 the Wi-Fi Alliance added simple generation names (Wi-Fi 4, 5, 6…).</p>
+
+<table>
+<tr><th>Name</th><th>IEEE</th><th>Year</th><th>Bands</th><th>Max PHY rate*</th><th>Key technology</th></tr>
+<tr><td>—</td><td>802.11b</td><td>1999</td><td>2.4 GHz</td><td>11 Mbps</td><td>The first mass-market Wi-Fi</td></tr>
+<tr><td>—</td><td>802.11a</td><td>1999</td><td>5 GHz</td><td>54 Mbps</td><td>OFDM</td></tr>
+<tr><td>—</td><td>802.11g</td><td>2003</td><td>2.4 GHz</td><td>54 Mbps</td><td>OFDM on 2.4 GHz</td></tr>
+<tr><td><b>Wi-Fi 4</b></td><td>802.11n</td><td>2009</td><td>2.4 + 5</td><td>600 Mbps</td><td><b>MIMO</b> (multiple antennas), 40 MHz channels</td></tr>
+<tr><td><b>Wi-Fi 5</b></td><td>802.11ac</td><td>2013</td><td>5 GHz</td><td>~3.5–6.9 Gbps</td><td>80/160 MHz channels, 256-QAM, downlink MU-MIMO</td></tr>
+<tr><td><b>Wi-Fi 6</b></td><td>802.11ax</td><td>2019</td><td>2.4 + 5</td><td>9.6 Gbps</td><td><b>OFDMA</b> (many devices share one transmission), 1024-QAM, <b>Target Wake Time</b> (battery saving), better in crowded areas</td></tr>
+<tr><td><b>Wi-Fi 6E</b></td><td>802.11ax</td><td>2020–21</td><td>+ <b>6 GHz</b></td><td>9.6 Gbps</td><td>Same as Wi-Fi 6, plus the clean 6 GHz band (WPA3 required)</td></tr>
+<tr><td><b>Wi-Fi 7</b></td><td>802.11be</td><td>2024</td><td>2.4 + 5 + 6</td><td>~46 Gbps</td><td>320 MHz channels, 4096-QAM, <b>Multi-Link Operation</b> (uses several bands at once)</td></tr>
+<tr><td>Wi-Fi 8</td><td>802.11bn</td><td>in development</td><td>2.4 + 5 + 6</td><td>—</td><td>Focus on reliability and low latency rather than peak speed</td></tr>
+</table>
+<p class="small">*The theoretical maximum with every antenna and the widest channel. Real-world throughput is typically 30–60% of the link rate for a single device.</p>
+
+<h3>What matters for you</h3>
+<ul>
+  <li>Real speed is limited by the <b>weakest link</b>. In the van that's the <b>5G connection</b>, not Wi-Fi.</li>
+  <li><b>Wi-Fi 6 helps crowded networks and battery devices</b> (OFDMA, TWT) more than it raises raw speed.</li>
+  <li>Devices fall back to the oldest standard both sides support. An old Wi-Fi 4 head unit on a Wi-Fi 6 hub uses Wi-Fi 4.</li>
+</ul>
+
+<div class="ex"><b class="t">Exercises 5</b>
+<ol>
+<li>Your 5G hub supports Wi-Fi 6 and your Fire Stick supports Wi-Fi 5. Which standard and band will the stick use?</li>
+<li>Which Wi-Fi 6 feature specifically helps battery-powered IoT devices, and how?</li>
+</ol></div>
+
+<!-- 6 -->
+<h2 class="block">6 · Wi-Fi bands, channels and security <span class="tag">25 min</span></h2>
+
+<h3>2.4 GHz channels</h3>
+<pre>Channel:   1    2    3    4    5    6    7    8    9   10   11   12   13
+           [=====20 MHz=====]
+                               [=====20 MHz=====]
+                                                    [=====20 MHz=====]
+Non-overlapping (20 MHz):  1, 6, 11   (Europe can also use 1, 5, 9, 13)</pre>
+<ul>
+  <li>Channels are only 5 MHz apart, but each Wi-Fi channel is 20 MHz wide, so neighbours overlap.</li>
+  <li>Use <b>1, 6 or 11</b>, and <b>20 MHz width</b> on 2.4 GHz. 40 MHz on 2.4 GHz mostly causes interference.</li>
+  <li>At campsites, scan for the least-used channel (Android apps like <i>WiFiAnalyzer</i>).</li>
+</ul>
+
+<h3>5 GHz and 6 GHz</h3>
+<ul>
+  <li><b>5 GHz:</b> many more 20 MHz channels, and wider channels are practical. Some channels are <b>DFS</b> (radar sharing): the router must check for radar first and may switch channel suddenly.</li>
+  <li><b>6 GHz:</b> lots of clean spectrum (in the UK and EU the lower 500 MHz, 5.925–6.425 GHz), short range, and <b>WPA3 is mandatory</b>.</li>
+  <li><b>Band steering / one SSID for all bands:</b> convenient, but some IoT devices struggle to join. A separate <b>2.4 GHz-only "IoT" SSID</b> avoids this.</li>
+</ul>
+
+<h3>Security: what to use</h3>
+<table>
+<tr><th>Mode</th><th>Status</th></tr>
+<tr><td>Open (no password)</td><td>Anyone can join and listen. Only use with a VPN (Tailscale).</td></tr>
+<tr><td>WEP</td><td>Broken since the early 2000s. <b>Never.</b></td></tr>
+<tr><td>WPA (TKIP)</td><td>Obsolete and insecure.</td></tr>
+<tr><td><b>WPA2-Personal (AES/CCMP)</b></td><td>Still fine with a long, random password. Universal support, including ESP8266.</td></tr>
+<tr><td><b>WPA3-Personal (SAE)</b></td><td>Best: resists offline password guessing; protected management frames are mandatory.</td></tr>
+<tr><td>WPA2/WPA3 transition (mixed)</td><td><b>Recommended</b> for a mixed network of old and new devices.</td></tr>
+<tr><td>Enterprise (802.1X)</td><td>Per-user logins, for offices and eduroam. Not needed in a van.</td></tr>
+</table>
+<p><b>Also:</b> turn off <b>WPS</b> (the push-button or PIN join), which has known attacks. Change the hub's default admin password.</p>
+
+<div class="ex"><b class="t">Exercises 6</b>
+<ol>
+<li>Three neighbouring vans use 2.4 GHz channels 1, 3 and 6. Which channel should you pick, and why not 3 or 4?</li>
+<li>Why might an ESP8266 fail to join a WPA3-only network, and what setting fixes it?</li>
+<li>Your hub offers one SSID for both 2.4 and 5 GHz. An ESP32 sometimes fails to connect. What's a robust fix?</li>
+</ol></div>
+
+<!-- 7 -->
+<h2 class="block">7 · Other radios worth knowing <span class="tag">15 min</span></h2>
+<table>
+<tr><th>Radio</th><th>Band</th><th>Range</th><th>Data rate</th><th>Power</th><th>Good for</th></tr>
+<tr><td><b>ESP-NOW</b> (Espressif)</td><td>2.4 GHz (Wi-Fi radio)</td><td>~50–200 m line of sight</td><td>up to ~1 Mbps, 250-byte packets</td><td>Low (no network join)</td><td>ESP-to-ESP sensors <b>without a router</b>. Instant, survives hub downtime.</td></tr>
+<tr><td><b>Zigbee</b></td><td>2.4 GHz (802.15.4)</td><td>10–30 m per hop, <b>mesh</b></td><td>250 kbps</td><td>Very low</td><td>Cheap off-the-shelf sensors (Aqara, IKEA). Needs a coordinator dongle.</td></tr>
+<tr><td><b>Thread</b> + <b>Matter</b></td><td>2.4 GHz (802.15.4)</td><td>mesh, IP-based</td><td>250 kbps</td><td>Very low</td><td>New smart-home standard; works across Apple, Google, Amazon and Home Assistant. ESP32-C6/H2 support Thread.</td></tr>
+<tr><td><b>LoRa</b> / LoRaWAN</td><td>868 MHz (EU)</td><td><b>km</b></td><td>0.3–50 kbps</td><td>Very low</td><td>Tiny messages over long distances: a tracker or alarm when away from the van.</td></tr>
+<tr><td><b>Wi-Fi HaLow</b> (802.11ah)</td><td>sub-1 GHz</td><td>~1 km</td><td>150 kbps – tens of Mbps</td><td>Low</td><td>Long-range IP networking; still niche.</td></tr>
+<tr><td><b>NFC</b></td><td>13.56 MHz</td><td>a few cm</td><td>424 kbps</td><td>Tiny</td><td>Tap-to-pair, payments, tags</td></tr>
+</table>
+<p><b>Matter</b> is an application standard, not a radio. It runs over <b>Wi-Fi, Thread or Ethernet</b>. A Matter device works with any Matter controller, including Home Assistant.</p>
+
+<div class="ex"><b class="t">Exercises 7</b>
+<ol>
+<li>You want a door sensor on the van's rear doors to alert the ESP32 node instantly, even if the 5G hub is off. Which radio, and why?</li>
+<li>You want to know your van's battery level while you're 2 km away on a hike, with no mobile signal. Which radio?</li>
+</ol></div>
+
+<!-- 8 -->
+<h2 class="block">8 · ESP32 radios, and applying it all to the van <span class="tag">20 min</span></h2>
+
+<h3>What each ESP32 variant supports</h3>
+<table>
+<tr><th>Chip</th><th>Wi-Fi</th><th>Bluetooth</th><th>802.15.4 (Thread/Zigbee)</th><th>Notes</th></tr>
+<tr><td>ESP8266</td><td>Wi-Fi 4, 2.4 GHz</td><td>none</td><td>—</td><td>Wi-Fi only</td></tr>
+<tr><td><b>ESP32</b> (classic)</td><td>Wi-Fi 4, 2.4 GHz</td><td><b>Classic + BLE 4.2</b></td><td>—</td><td>Only chip here with Classic audio (A2DP)</td></tr>
+<tr><td>ESP32-S3</td><td>Wi-Fi 4, 2.4 GHz</td><td>BLE 5.0</td><td>—</td><td>Native USB, AI/camera</td></tr>
+<tr><td>ESP32-C3</td><td>Wi-Fi 4, 2.4 GHz</td><td>BLE 5.0</td><td>—</td><td>Small and cheap</td></tr>
+<tr><td>ESP32-C6</td><td><b>Wi-Fi 6</b>, 2.4 GHz</td><td>BLE 5.3</td><td>Yes</td><td>Target Wake Time; Thread/Matter</td></tr>
+<tr><td>ESP32-C5</td><td><b>Wi-Fi 6, 2.4 + 5 GHz</b></td><td>BLE 5</td><td>Yes</td><td>First dual-band ESP32 (newer, less common)</td></tr>
+<tr><td>ESP32-H2</td><td><b>none</b></td><td>BLE 5.3</td><td>Yes</td><td>Thread/Zigbee nodes</td></tr>
+</table>
+<div class="box warn"><b>Key rule:</b> most ESP32s (everything except the C5) are <b>2.4 GHz only</b>. The 5G hub must keep a 2.4 GHz network on, with WPA2 or WPA2/WPA3 mixed.</div>
+
+<h3>One radio, two jobs</h3>
+<p>The ESP32 has <b>one 2.4 GHz radio</b> shared by Wi-Fi and BLE through <b>time-slicing</b> (coexistence). It works, but:</p>
+<ul>
+  <li>Heavy BLE scanning slows Wi-Fi a bit, and vice versa. Fine for sensors; not for streaming.</li>
+  <li>In ESPHome, BLE features are more reliable with the <b>ESP-IDF</b> framework than with the Arduino one, and they use more memory. A classic ESP32 or an S3 is a safe choice.</li>
+  <li>For a node doing Victron BLE + Wi-Fi + Truma LIN, a <b>classic ESP32 or ESP32-S3</b> has enough RAM and CPU.</li>
+</ul>
+
+<h3>Applying it to the van</h3>
+<table>
+<tr><th>Link</th><th>Standard</th><th>Advice</th></tr>
+<tr><td>Victron → ESP32</td><td>BLE advertising (Instant Readout)</td><td>Mount the ESP32 within about 3–5 m of the Victron devices, not behind steel panels. Check RSSI in the ESPHome logs (aim above −80 dBm).</td></tr>
+<tr><td>ESP32 → Home Assistant</td><td>Wi-Fi 2.4 GHz</td><td>Separate IoT SSID if possible; static IP or DHCP reservation; WPA2/WPA3.</td></tr>
+<tr><td>Head unit, Fire Stick → hub</td><td>Wi-Fi 5 GHz if supported</td><td>Use 5 GHz for video to keep 2.4 GHz free for IoT and Bluetooth.</td></tr>
+<tr><td>Phone ↔ head unit</td><td>Bluetooth Classic (calls, music) or wireless CarPlay/AA (Wi-Fi 5 GHz + BT)</td><td>Interference on 2.4 GHz makes weak BT worse. Moving the hub's 2.4 GHz channel can help.</td></tr>
+<tr><td>Phone → van, remotely</td><td>5G + Tailscale VPN</td><td>No radio standard needed; the internet does it.</td></tr>
+<tr><td>Extra sensors</td><td>BLE thermometers, ESP-NOW, or Zigbee</td><td>Cheap BLE thermometers (for example Xiaomi or Govee) can be read by the ESP32 node or an ESPHome <b>Bluetooth proxy</b>.</td></tr>
+</table>
+
+<div class="ex"><b class="t">Exercises 8</b>
+<ol>
+<li>Choose an ESP32 variant for the van node (Victron BLE + Wi-Fi + Truma LIN) and justify it in one sentence.</li>
+<li>ESPHome logs show the SmartShunt at −89 dBm and readings arrive only now and then. List three fixes.</li>
+<li>Why should the Fire Stick use 5 GHz while the ESP32 stays on 2.4 GHz?</li>
+</ol></div>
+
+<!-- 9 -->
+<h2 class="block">9 · Answers <span class="tag">15 min</span></h2>
+
+<h3>1 · Radio basics</h3>
+<ol>
+<li>A (−48) is stronger by 30 dB, which is <b>1,000×</b> the power (10 dB = 10×, so 30 dB = 10 × 10 × 10).</li>
+<li>Lower frequencies pass through steel gaps, wheels and wet ground better, and lose less over distance. 2.4 GHz is absorbed and reflected more.</li>
+<li>Any three of: the 5G hub's 2.4 GHz Wi-Fi, the head unit's Bluetooth, phones' Bluetooth and Wi-Fi, Victron BLE, the ESP32, BLE thermometers, a microwave.</li>
+</ol>
+
+<h3>2 · Classic vs BLE</h3>
+<ol>
+<li>Only the <b>classic ESP32</b> (it has Bluetooth Classic, so A2DP works). The S3, C3 and C6 are BLE-only. LE Audio speakers are rare and not supported on them in practice.</li>
+<li>BLE advertising is short bursts with sleep in between, averaging well under 1 mA, which is tiny compared with the van's loads.</li>
+</ol>
+
+<h3>3 · BLE in depth</h3>
+<ol>
+<li>Advertising needs no connections, so the ESP32 can hear all three devices at once, nothing has to be paired, and VictronConnect can still connect whenever you want.</li>
+<li>It connects, finds service 0x180D, and writes to the characteristic's <b>0x2902 descriptor</b> to enable notifications. The strap then pushes each new reading.</li>
+<li>31 − 3 (flags) − 14 (name: 12 bytes plus length and type bytes) = <b>14 bytes</b> left. Manufacturer data then uses 2 for length and type plus 2 for the company ID, leaving <b>10 bytes</b> of actual data. That's why compact encodings matter, and why extended advertising (v5) helps.</li>
+</ol>
+
+<h3>4 · Versions</h3>
+<ol>
+<li><b>Bluetooth 5.0</b> (Coded PHY): roughly 2–4× the range, but at 125 or 500 kbps instead of 1 Mbps, and more airtime per packet.</li>
+<li>Only the <b>4.2</b> feature set. A link uses the features both sides support.</li>
+</ol>
+
+<h3>5 · Wi-Fi generations</h3>
+<ol>
+<li><b>Wi-Fi 5 (802.11ac) on 5 GHz.</b> The hub falls back to what the stick supports.</li>
+<li><b>Target Wake Time (TWT):</b> the device and access point agree when it will wake to send or receive, so the radio can sleep in between.</li>
+</ol>
+
+<h3>6 · Bands and security</h3>
+<ol>
+<li><b>Channel 11.</b> Channels 3 and 4 partially overlap both 1 and 6, which causes more interference than sharing a channel cleanly. Channel 11 is clear.</li>
+<li>The ESP8266 doesn't support WPA3 (SAE). Use <b>WPA2/WPA3 transition mode</b> or WPA2 for the IoT SSID.</li>
+<li>Create a <b>separate 2.4 GHz-only IoT SSID</b>, or disable band steering. Give the ESP32 a fixed IP.</li>
+</ol>
+
+<h3>7 · Other radios</h3>
+<ol>
+<li><b>ESP-NOW</b> from a small ESP32 at the door to the van node: no router needed, near-instant delivery. Alternatively, a BLE door sensor read by the node.</li>
+<li><b>LoRa</b> (868 MHz): kilometre range at very low power. The van node sends small packets, and a handheld LoRa receiver shows them.</li>
+</ol>
+
+<h3>8 · ESP32 and the van</h3>
+<ol>
+<li>A <b>classic ESP32 or ESP32-S3</b>: enough RAM and CPU for BLE scanning plus Wi-Fi plus a LIN UART, well supported in ESPHome and the Victron/Truma components. The C3 is tight on RAM for this many jobs.</li>
+<li>Move the ESP32 closer, or out of a metal enclosure. Use a board with an <b>external antenna</b> connector (u.FL), with the antenna in open air. Check that the Victron device isn't behind steel; raise the advertising rate if available; or use a second ESP32 as a BLE proxy near the battery.</li>
+<li>Video needs throughput, and 5 GHz has more capacity and less congestion. Most ESP32s can only use 2.4 GHz, and keeping heavy traffic off 2.4 GHz leaves room for the ESP32, BLE and Bluetooth audio.</li>
+</ol>
+
+<h3>Next steps when you're back</h3>
+<ol>
+<li>Install <b>nRF Connect</b> on your phone and scan the van: find the Victron devices and look at their manufacturer data (company ID 0x02E1).</li>
+<li>Note the RSSI of each Victron device from where the ESP32 will be mounted.</li>
+<li>In the hub's admin page: check the 2.4 GHz channel (1, 6 or 11, 20 MHz wide), security (WPA2/WPA3), WPS off, and create an IoT SSID if it's offered.</li>
+<li>Flash an ESP32 with ESPHome and the Victron BLE component, and watch the readings arrive.</li>
+</ol>
+
+</body>
+</html>
