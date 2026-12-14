@@ -468,22 +468,68 @@ Check model number on the underside:
 
 ---
 
-## 12. Shopping list
+## 12. Shopping list (itemised)
 
-Prices approximate. Only buy after the checks above.
+Prices approximate (UK). Built around the **Pi + Venus OS (route A)** hub; Cerbo alternative noted.
 
-| Item | Purpose | Approx. cost | Needed? |
+### Brain + Victron (route A: Pi + Venus OS)
+| Item | Purpose | ~£ |
+|---|---|---|
+| Raspberry Pi 4 (4 GB) *(or Pi 5)* | runs Venus OS (Victron) — a 2nd Pi runs Home Assistant | 55 |
+| Raspberry Pi 4 (4 GB) #2 | Home Assistant (dashboard, Truma, lights, router, MQTT) | 55 |
+| **Argon ONE M.2** case ×2 (V3 NVMe for Pi 5) | integrated SSD + cooling + tidy ports | 25 ea |
+| 250 GB SSD (M.2 SATA, or NVMe for Pi 5) ×2 | reliable storage (no SD corruption) | 22 ea |
+| **MK3-USB** (VE.Bus interface) | read/control the **MultiPlus** | 60 |
+| **VE.Direct→USB** cable ×2 | BMV-712 + SmartSolar into Venus | 28 ea |
+| RJ45 patch lead (spare) | VE.Bus-BMS topology | 3 |
+| *Alt: Victron **Cerbo GX** (~£230) replaces Pi#1 + MK3-USB + USB cables; needs VE.Direct→VE.Direct leads ~£10 ea* | | |
+
+### Truma (CP plus → control)
+| Item | Purpose | ~£ |
+|---|---|---|
+| ESP32-WROOM-32 DevKitC *(or S3)* | runs ESPHome `truma_inetbox` | 6 |
+| **LIN transceiver** (TJA1020/MCP2003 module) | CI-BUS interface | 7 |
+| Truma CI-BUS lead / connector | tap the panel's spare port | 5 |
+| Dupont jumper leads | ESP32 ↔ transceiver | 3 |
+
+### Victron BLE extras (optional — Orions/BatteryProtect/BlueSmart)
+| Item | Purpose | ~£ |
+|---|---|---|
+| ESP32-WROOM-32 *(or S3)* | ESPHome `victron_ble` (powered off the Pi's USB) | 6 |
+
+### Power (one feed, few adapters)
+| Item | Purpose | ~£ |
+|---|---|---|
+| 12 V→5 V multi-USB converter (40–60 W, USB-C+A) | powers Pi(s), MiFi, tablet from one unit | 18 |
+| Add-a-fuse / inline fuse holder + fuses | fused tap off a **Spare 10 A** slot | 8 |
+| *ESP32s power from the Pi's USB-A ports — no extra adapters* | | |
+
+### Enclosure + connections (the "glue")
+| Item | Purpose | ~£ |
+|---|---|---|
+| ABS project box | house ESP32(s) + LIN transceiver | 7 |
+| WAGO 221 lever connectors (pack) | tidy joints | 8 |
+| Bootlace ferrules + crimper | clean terminations | 12 |
+| Heatshrink, 12 V cable reel, cable ties, ring terminals | wiring | 15 |
+| Short USB-C / USB-A cables | 5 V runs | 8 |
+
+### Optional
+| Item | Purpose | ~£ |
+|---|---|---|
+| TS-9 external 5G antenna | MiFi signal when parked | 15 |
+| ESP32 + 4/8-ch 12 V relay board | switch light circuits from HA | 12 |
+| 12 V MOSFET dimmer board | dim LED strips (ESPHome PWM) | 10 |
+
+**Rough total (route A, core):** ~£330–360. Cerbo route: ~£20–40 more. Lights/antenna extra.
+
+### ESP32 board choice (reference)
+| Variant | Wi-Fi | BLE | Verdict |
 |---|---|---|---|
-| ESP32 dev board (e.g. ESP32-WROOM / ESP32-S3) | Victron BLE + Truma | £5–10 | ✅ |
-| LIN transceiver module (e.g. TJA1020-based) + RJ12 lead | Truma CP plus LIN bus | £5–10 | If CP plus |
-| 12V→5V buck converter | Power the ESP32 | £3–5 | ✅ |
-| Raspberry Pi 4/5 + case + SSD or good SD card | Home Assistant | £60–100 | If not owned |
-| Quality 12V→5V USB-C supply for Pi | Stable Pi power | £10–15 | ✅ |
-| 12V regulated DC-DC converter | Hub (and TV if needed) | £10–20 | If hub needs it |
-| USB microphone | Voice for Android apps on head unit | £10 | Optional |
-| VE.Direct USB cables | Option C only | £15–30 each | Optional |
-| GL.iNet travel router | Better network features | £30–80 | Optional |
-| 12V relay module | Auto-off at low battery | £5 | Optional |
+| ESP32 (WROOM-32) | ✓ | 4.2 | **Default** — cheapest, proven, does BLE + LIN |
+| ESP32-S3 | ✓ | 5.0 | **Best** — BLE 5 + more RAM (nice for the Victron reader) |
+| ESP32-C3 | ✓ | 5.0 | Cheapest modern; one free UART (tight if combining BLE+LIN) |
+| ESP32-S2 | ✓ | ✗ | Avoid — no Bluetooth |
+| ESP32-H2 | ✗ | 5.0 | Avoid — no Wi-Fi |
 
 ---
 
