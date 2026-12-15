@@ -414,6 +414,15 @@ The `need_enable_console` USB file is meant to set that property to 1 but did **
 ### Troubleshooting log
 
 - **Google apps (Maps/Waze) start then crash:** caused by out-of-date **Google Play Services**. Fix: Play Store → update Google Play Services (+ Maps/Waze). Clock being wrong causes the same symptom (SSL fails) — check date/time first.
+- **Wi-Fi fails authentication on ALL networks (phone connects fine):** wedged Wi-Fi supplicant. Forget-all + reboot, disabling MacroDroid, and freeing storage did **not** fix it; no MAC-randomisation toggle on this firmware; Android Settings has no Reset menu; Activity Launcher crashed. **Cure:** the unit's own car-settings **"Restore Factory" (password `1234`)** → reboot. Wi-Fi returned. **CAN/vehicle config survived** (separate partition). Reinstall apps after.
+
+### Revised role (Dec 2026): keep it lean
+
+These NWD units are flaky, and piling on apps invites breakage. Treat the head unit as **a screen**, not a smart hub:
+- **Nav / music / voice → phone via CarPlay / Android Auto** (ZLink/AutoKit). Phone does the smarts; nothing to maintain on the unit.
+- **Camper data → the unit's browser** pointed at the Home Assistant dashboard, when wanted (no app to break).
+- **The Fire HD 8 tablet is the real smart panel** (always-on HA dashboard, SmartTube, etc.) — far more stable.
+- Keep head-unit installs minimal (Gboard, the CarPlay module, a browser; optionally VictronConnect/SmartTube). Less to rebuild after a reset.
 
 ---
 
