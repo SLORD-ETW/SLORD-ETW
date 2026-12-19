@@ -14,6 +14,7 @@ Extending the camper setup to the house: **house solar + battery**, smart plugs,
 
 ## Contents
 
+0. [Goals (priority order)](#0-goals-priority-order)
 1. [Equipment status](#1-equipment-status)
 2. [Target setup (overview)](#2-target-setup-overview)
 3. [House solar + battery: choosing a system](#3-house-solar--battery-choosing-a-system)
@@ -25,6 +26,60 @@ Extending the camper setup to the house: **house solar + battery**, smart plugs,
 9. [Network & security](#9-network--security)
 10. [Build order](#10-build-order)
 11. [Open questions](#11-open-questions)
+
+---
+
+## 0. Goals (priority order)
+
+| # | Goal | Must / nice |
+|---|---|---|
+| 1 | **Emergency power** for **fridge, freezer and central-heating (boiler + pump)** during a power cut | **Must** |
+| 2 | **Cheap overnight electricity**: charge the battery on an off-peak tariff, run the house from it during the day/evening | **Must** |
+| 3 | Solar to top up the battery (and the van) | Should |
+| 4 | Rest of the house during an **extended** outage | Optional |
+
+### 0.1 Emergency power: fridge, freezer, CH
+
+**Estimated loads (measure to confirm)**
+
+| Load | Running | Start-up surge | Energy/day |
+|---|---|---|---|
+| Fridge | 50–150 W (cycling) | 5–10× for a second | ~0.5–1 kWh |
+| Freezer | 50–150 W (cycling) | 5–10× for a second | ~0.5–1 kWh |
+| Gas boiler + CH pump (+ controls/thermostat) | 100–200 W while firing | small | ~1–2 kWh in winter |
+| *Optional:* router + a few LED lights | 20–60 W | – | ~0.5 kWh |
+| **Total** | **~300–500 W** | **≤ ~1.5 kW** | **~2.5–4.5 kWh/day** |
+
+So: **a few hundred watts is enough**. A 10 kWh battery with a 20–30% reserve gives **~1 day** of essentials;
+the whole battery gives **~2–3 days** without sun, and 3 kWp of solar extends that (indefinitely in summer).
+
+**How to wire it (installer to design)**
+- Electrician puts the fridge, freezer and boiler on a small **"essential loads" circuit/consumer unit** fed from the battery system's **backup (EPS) output**, with **automatic changeover** and grid isolation.
+  - Boiler: its fused spur moves onto the essential circuit (it's hardwired, so this needs an electrician).
+  - Fridge/freezer: a dedicated socket (or radial) on the essential circuit.
+- Fallback if the chosen system has **no** hardwired backup: off-grid socket on the battery + **boiler on a plug-in changeover** (fused plug & socket or a boiler changeover switch fitted by an electrician). Manual, but works.
+- **Never** backfeed through a plug lead (see 5.3).
+
+**Must confirm for the chosen system (e.g. STREAM 5000)**
+- [ ] Does it have a **hardwired backup/EPS output**? Automatic or manual switchover? Switchover time (fridges/boilers tolerate a few seconds)
+- [ ] Backup output power and **surge** rating (≥ 1.5–2 kW surge for compressors)
+- [ ] Can solar keep charging the battery **during** a power cut? (some systems shut solar down off-grid)
+- [ ] Adjustable **backup reserve** (minimum % kept for outages)
+
+**Measure first:** put the fridge and freezer on two of the Eightree plugs for a week (energy monitoring) → real kWh/day.
+Boiler: check its rating plate (watts) or ask the installer.
+Afterwards, plug the fridge/freezer straight into the wall: don't leave essential loads on a smart plug that can be switched off by accident (or turn on the child lock and remove them from automations).
+
+### 0.2 Cheap overnight electricity
+
+- **Tariff:** an off-peak or battery-friendly tariff (e.g. Octopus Flux / Agile / Go-type tariffs, typically ~7–15p overnight vs ~25–30p daytime). Some cheapest tariffs are **EV-only**: check eligibility. Needs a smart meter.
+- **Battery charge rate matters:** to fill ~7–8 kWh in a 4–6 h off-peak window you need **≥ 1.5–2 kW AC charging**. 🔧 Check the STREAM 5000's grid-charge rate (the Ultra X is only 1.2 kW).
+- **Rough saving:** ~7 kWh/day shifted × ~15p difference ≈ **£1/day, ~£350–400/year**, on top of solar savings (overlaps with solar in summer).
+- **Backup reserve vs savings:** keep a minimum (e.g. **30% winter, 20% summer**) so the battery never runs flat before a power cut. Raise it automatically when a storm/weather warning is issued (Home Assistant, section 8).
+
+### 0.3 Rest of the house (optional)
+Not designed for. If wanted later: add the router and one lighting circuit to the essential circuit (low load),
+or use the van / an off-grid socket for small extras. Whole-house backup needs a bigger inverter and is not worth it here.
 
 ---
 
@@ -296,7 +351,10 @@ The van battery is small compared with a house battery, so van→house only make
 | Trip planned (calendar / toggle) | Van to 100%, Truma pre-heat (electric if D 6 E) 1 h before leaving |
 | Van leaves home | Contactor off; notify van battery % |
 | Van arrives home | Contactor on if conditions allow; notify |
-| Power cut (grid lost) | Notify; shed non-essential loads |
+| Power cut (grid lost) | Notify; confirm fridge/freezer/boiler on backup; shed non-essential loads; van contactor off |
+| Storm / weather warning | Raise battery backup reserve (e.g. to 60–80%); charge to full on off-peak |
+| Off-peak window starts | Charge battery to target (forecast-dependent); never below backup reserve |
+| Battery reaches reserve during an outage | Notify; consider van as extra supply (5.3) |
 | Frost (van parked) | Van frost protection, using hook-up power if available |
 
 ---
@@ -315,19 +373,23 @@ The van battery is small compared with a house battery, so van→house only make
 
 1. **Measure**
    - [ ] Pair Eightree plugs (2.4 GHz), Tuya Local into HA; log appliance use
+   - [ ] **Fridge + freezer on Eightree plugs for a week**; boiler wattage from rating plate (section 0.1)
    - [ ] Get smart-meter half-hourly data; fill in sizing table
 2. **Van basics** (camper plan sections 4–6)
    - [ ] ESP32 Victron + Truma → HA; van presence on home Wi-Fi
 3. **Hook-up point**
    - [ ] Electrician: outdoor 16A socket, own RCBO, smart contactor
    - [ ] HA: van charging on/off from a simple rule
-4. **Solar + battery**
-   - [ ] Decide route A (Victron) or B (hybrid with local access)
-   - [ ] 2–3 MCS installer quotes; confirm local HA control, battery location, G98/G99, backup/EPS
-5. **Smart energy**
-   - [ ] Tariff change, solar forecast, full automation set (section 8)
-6. **Backup (optional)**
-   - [ ] EPS circuits from house battery, and/or changeover for van inverter
+4. **Solar + battery + backup (one install)**
+   - [ ] Decide system: EcoFlow STREAM 5000 bundle (3.2) vs route A/B
+   - [ ] 2–3 quotes; confirm local HA control, battery location, G98/G99, **grid-charge rate**
+   - [ ] **Essential-loads circuit** (fridge, freezer, boiler) on the backup/EPS output, installed at the same time (section 0.1)
+   - [ ] Test: switch off the main supply → fridge, freezer and boiler keep running
+5. **Tariff & smart energy**
+   - [ ] Switch to an off-peak / battery tariff (section 0.2)
+   - [ ] Set backup reserve; solar forecast; automation set (section 8)
+6. **Optional extras**
+   - [ ] Router / lighting on essential circuit; van as extra backup (5.3)
 
 ---
 
@@ -341,5 +403,8 @@ The van battery is small compared with a house battery, so van→house only make
 - [ ] Van: battery kWh, charger/inverter model, hook-up inlet rating
 - [ ] Truma: Combi D 6 or **D 6 E**?
 - [ ] Distance from consumer unit to van parking spot
-- [ ] Backup power wanted during power cuts? Which circuits?
+- [x] Backup power: **fridge, freezer, boiler/CH pump** (rest optional)
+- [ ] Does the chosen system have hardwired backup/EPS, surge rating, solar charging during outage?
+- [ ] Battery grid-charge rate (kW) for overnight tariff
+- [ ] Boiler type and wattage; which tariffs am I eligible for?
 - [ ] One HA (house) or two linked (house + van)?
