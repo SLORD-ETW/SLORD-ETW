@@ -113,6 +113,29 @@ The listing's "£1,729/year" is not realistic for this kit.
 - Van: can plug the van's hook-up into the off-grid socket (keep the van charger under ~2 kW) for a solar top-up. The outdoor hook-up circuit in section 5.1 is still the better long-term option.
 - A later full system (route A or B) makes it partly redundant. It could then move to a shed/garage or the outdoor hook-up spot.
 
+### 3.2 Better EcoFlow option: STREAM 5000 (hardwired)
+
+Bundle looked at: **STREAM 5000 + 1× Expansion Battery 5000 + 6× 500 W rigid panels** (uk.ecoflow.com).
+
+| Item | STREAM 5000 | vs STREAM Ultra X |
+|---|---|---|
+| Capacity | 5 kWh per unit → **10 kWh** with expansion | 3.84 kWh |
+| Output to house | **3 kW** (UK) | 800 W |
+| Solar | up to 5 kW, 4 MPPT; bundle = **3 kWp** | 2 kWp |
+| Install | **Hardwired by an electrician** (not plug-in in the UK). EcoFlow sells an install service including the DNO application | DIY plug |
+| Price (late 2026) | ~£1,599 for the base unit; bundle price 🔧. Installer quote seen from £2,499 fitted for 5 kWh | £1,666 |
+
+**Why it fits better:** 3 kW covers most of the house load, 10 kWh covers an evening + night *and*
+a van top-up, and 3 kW stays under the G98 limit (simple DNO notification).
+
+**Check**
+- [ ] Bundle price, and whether panel mounting / roof work is in the install price
+- [ ] Is the installation **MCS-certified**? (needed for export payments)
+- [ ] Backup during power cuts: needs a backup circuit/changeover. What does the install include?
+- [ ] Battery location (garage / outside wall, not loft/hallway)
+- [ ] Home Assistant: EcoFlow cloud API / community integration. Ask about a local API or Modbus
+- [ ] Panel model, Voc, size, and whether 6 panels fit the roof
+
 ### Sizing (fill in)
 
 | Item | How to find it | Value |
