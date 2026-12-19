@@ -97,7 +97,10 @@ The boiler flue goes out through the **smaller single-storey flat roof**, not th
 - [ ] **Temperature:** boiler rooms run warm; LFP prefers below ~30–35 °C. Check summer temperature and ventilation
 - [ ] Clearances from the boiler, flue, gas pipework and any hot-water cylinder (manufacturer distances)
 - [ ] **Heat alarm** in the room (linked to the house alarms ideally)
-- [x] Ground floor: weight easy. 🔧 If it's a suspended timber floor, stand the battery on a solid base or wall-mount per manufacturer
+- [x] Ground floor, suspended timber: **47 × 150 mm joists** (self-built). Battery + expansion likely ~100 kg total on a small footprint: well within a domestic floor *if* spread:
+  - Stand it on an **18 mm ply plate spanning at least 3 joists**, ideally **near a wall/bearing end**; add **noggins** under the spot
+  - Non-combustible plinth/board on top (cement board or paving slab), as many installers do for batteries
+  - 🔧 Record joist **spacing** (400/600 mm), **span** and grade (C16/C24) for the installer; get the exact battery weights
 - [ ] Access for maintenance; not blocking the boiler service access
 
 🔧 Check before quoting:
