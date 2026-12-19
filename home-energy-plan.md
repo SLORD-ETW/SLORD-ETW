@@ -19,7 +19,7 @@ Extending the camper setup to the house: **house solar + battery**, smart plugs,
 2. [Target setup (overview)](#2-target-setup-overview)
 3. [House solar + battery: choosing a system](#3-house-solar--battery-choosing-a-system)
 4. [UK rules and paperwork](#4-uk-rules-and-paperwork)
-5. [Tying the van in](#5-tying-the-van-in)
+5. [Tying the van in (and the future EV/PHEV)](#5-tying-the-van-in)
 6. [Home Assistant: one brain for house + van](#6-home-assistant-one-brain-for-house--van)
 7. [Smart plugs (Eightree / Tuya)](#7-smart-plugs-eightree--tuya)
 8. [Automation ideas](#8-automation-ideas)
@@ -375,7 +375,33 @@ The van battery is small compared with a house battery, so van→house only make
 
 ### 5.4 Not realistic
 - Direct DC linking of van and house batteries: different voltages and chemistry, too complicated, no benefit.
-- Vehicle-to-grid: the Sprinter is diesel; this only applies to EVs with bidirectional chargers.
+- Vehicle-to-grid from the Sprinter: it is diesel. (The planned EV/PHEV is different: see 5.5.)
+
+### 5.5 Replacing the Renault with a small EV or PHEV
+
+This changes the plan more than anything else so far:
+
+| Area | Effect |
+|---|---|
+| **Tariff (goal 2)** | Owning an EV unlocks EV tariffs (e.g. Octopus Intelligent Go / Go-type: ~6 h of cheap overnight power). The **house battery charges in the same window**, so the house runs on cheap power all day |
+| **Emergency power (goal 1)** | A car with **V2L** (vehicle-to-load socket, ~2–3.6 kW) holds 40–60 kWh (EV) or 10–20 kWh (PHEV): fridge + freezer for **days to weeks**. Plug appliances straight into the car's V2L socket/adapter, never backfeed the house |
+| **Solar** | Smart charger can soak up surplus (minimum ~1.4 kW single-phase); priority order needed: house battery → car → van |
+| **Supply capacity** | 7 kW charger + battery charging + house load: check **main fuse size** (60/80/100 A) and whether the charger needs **load management**; DNO notification for the charger |
+| **House battery** | Must **not discharge into the car** while it charges (set a hold/charge-only mode during car charging; CT/meter placement matters) |
+| **Battery size** | Could stay at 10 kWh; V2L makes outage backup much stronger anyway |
+
+**What to look for in the car**
+- [ ] **V2L** at minimum (many small EVs have it: check the exact model/trim and the adapter is included)
+- [ ] **V2H/V2G capable** (bidirectional) as a bonus for later; needs a special charger and installer, still niche in the UK
+- [ ] Supported by **smart tariffs** (e.g. Intelligent Octopus) and by **Home Assistant** (car integration for battery %)
+- [ ] EV: ~40–60 kWh is plenty for local use. PHEV: smaller battery, less backup, but no range worries
+
+**Charger**
+- [ ] 7 kW smart charger with **solar diversion** and a **local / Home Assistant integration** (e.g. myenergi zappi is known for both); confirm it works with the chosen tariff
+- [ ] Mount on the **driveway side**, sharing the cable route with the van's outdoor hook-up socket (5.1)
+- [ ] Earthing for outdoor EV charging (PME): the charger's built-in protection or an earth rod, as the installer decides
+
+**Install order:** do the **EV charger and the battery in one visit** if possible (one DNO notification, one cable route, one set of load checks).
 
 ---
 
@@ -488,3 +514,4 @@ The van battery is small compared with a house battery, so van→house only make
 - [ ] Battery grid-charge rate (kW) for overnight tariff
 - [ ] Boiler type and wattage; which tariffs am I eligible for?
 - [ ] One HA (house) or two linked (house + van)?
+- [ ] Which EV/PHEV? V2L? Main fuse size (60/80/100 A)?
