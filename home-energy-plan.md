@@ -142,7 +142,7 @@ a van top-up, and 3 kW stays under the G98 limit (simple DNO notification).
 |---|---|---|
 | Annual use (kWh) | Bills / smart meter | |
 | Daily evening + overnight use (kWh) | Smart meter half-hourly data (Octopus app etc.) | |
-| Roof: orientation, pitch, shading | Look / Google Sunroof-style tools / installer survey | |
+| Roof: orientation, pitch, shading | Look / Google Sunroof-style tools / installer survey | Hipped roof, ~12–13 m × 15 m footprint. **Flat crown section ~7 m (E–W) × 4.5 m (N–S) ≈ 30 m²** (estimated from aerial photo, confirm on survey) |
 | Panel array (kWp) | Installer | |
 | Battery (kWh) | Roughly evening + overnight use, **plus van top-up** (section 5) | |
 
