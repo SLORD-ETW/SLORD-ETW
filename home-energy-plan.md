@@ -54,9 +54,20 @@ So: **a few hundred watts is enough**. A 10 kWh battery with a 20–30% reserve 
 the whole battery gives **~2–3 days** without sun, and 3 kWp of solar extends that (indefinitely in summer).
 
 **How to wire it (installer to design)**
-- Electrician puts the fridge, freezer and boiler on a small **"essential loads" circuit/consumer unit** fed from the battery system's **backup (EPS) output**, with **automatic changeover** and grid isolation.
-  - Boiler: its fused spur moves onto the essential circuit (it's hardwired, so this needs an electrician).
-  - Fridge/freezer: a dedicated socket (or radial) on the essential circuit.
+
+✅ **Already in our favour:** the fridge, freezer and CH/boiler are **already on their own separate circuit**, and are
+physically close together. So no rewiring of appliances is needed:
+- The electrician **re-feeds that one existing circuit** from the battery system's **backup (EPS) output** instead of
+  directly from the main consumer unit (usually: move its breaker into a small "essential loads" unit next to the
+  battery/inverter, with **automatic changeover** and grid isolation).
+- The boiler's fused spur, and the fridge/freezer sockets, stay exactly where they are.
+- Cost and disruption should be low: one circuit moved, short cable at the consumer-unit end.
+
+🔧 Check before quoting:
+- [ ] Turn that breaker off and confirm **only** fridge, freezer and boiler/CH (+ controls) lose power, nothing else (e.g. kitchen sockets, kettle, immersion) that would overload the backup output
+- [ ] Note the breaker rating and whether it's RCD/RCBO protected
+- [ ] Where the main consumer unit is relative to the battery location (the battery normally sits near the consumer unit)
+
 - Fallback if the chosen system has **no** hardwired backup: off-grid socket on the battery + **boiler on a plug-in changeover** (fused plug & socket or a boiler changeover switch fitted by an electrician). Manual, but works.
 - **Never** backfeed through a plug lead (see 5.3).
 
@@ -227,6 +238,8 @@ shading early/late in midwinter.
 - [ ] Permitted development height limit for flat-roof panels
 - [ ] Panel Voc and how the 6 panels are wired across the EcoFlow's 4 MPPT inputs
 - [ ] Cable route from roof down to battery/inverter on the driveway side
+- [ ] **Boiler flue terminal on the roof:** keep the panels clear of it (manufacturer's clearance distance; exhaust and condensate plume), which may take some space from the flat section. Mark its position on the layout
+- [ ] Possible cable route down alongside the boiler/flue area (it already has roof access), keeping DC cables away from the flue itself
 
 ### Sizing (fill in)
 
@@ -383,7 +396,7 @@ The van battery is small compared with a house battery, so van→house only make
 4. **Solar + battery + backup (one install)**
    - [ ] Decide system: EcoFlow STREAM 5000 bundle (3.2) vs route A/B
    - [ ] 2–3 quotes; confirm local HA control, battery location, G98/G99, **grid-charge rate**
-   - [ ] **Essential-loads circuit** (fridge, freezer, boiler) on the backup/EPS output, installed at the same time (section 0.1)
+   - [ ] **Re-feed the existing fridge/freezer/CH circuit** from the backup/EPS output, installed at the same time (section 0.1)
    - [ ] Test: switch off the main supply → fridge, freezer and boiler keep running
 5. **Tariff & smart energy**
    - [ ] Switch to an off-peak / battery tariff (section 0.2)
