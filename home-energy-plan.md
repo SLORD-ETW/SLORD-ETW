@@ -80,8 +80,38 @@ Avoid systems that can only be controlled through a cloud app.
 | **B. Mainstream hybrid with good local access** | GivEnergy (GivTCP), Sunsynk/Deye (Solar Assistant), Fox ESS (Modbus), Sigenergy | Many MCS installers, all-in-one, tidy, warranties. Local HA integrations exist. | Different app from the van. Check the exact model has a local option (firmware updates sometimes change this). |
 | **C. Cloud-first** | Some all-in-one units, Powerwall | Polished app | Weak or no local control; avoid for this project. |
 
+| **D. Plug-in "balcony" kit** | EcoFlow STREAM Ultra X + 4 panels (see 3.1) | Cheap, DIY, no installer, removable, IP65 | 800 W to the house, no MCS/export payment, cloud app, UK plug-in rules still new |
+
 💡 **Recommendation:** if you enjoy the Victron side of the van, **A** gives one system end to end.
 If you want "installer fits it, it just works", choose **B** and confirm local Modbus/HA support *in writing* before buying.
+
+### 3.1 Turnkey option looked at: EcoFlow STREAM Ultra X (eBay, £1,666)
+
+| Spec | Value | Comment |
+|---|---|---|
+| Battery | 3.84 kWh LFP, 6,000 cycles, 10-yr warranty, IP65, -20 °C | Good chemistry; can go outdoors |
+| Solar input | 4 MPPT × 500 W, **max 60 V DC each** | One panel per input. Check panel Voc (cold) < 60 V |
+| Power to house (grid-tied) | **800 W** via a 13A socket | Covers base load, not kettle/oven/shower peaks |
+| AC charge from grid | 1,200 W | Overnight tariff top-up ≈ 3–4 h |
+| Off-grid socket (power cut) | up to 2,300 W (10A) | Backup for fridge, router, etc. |
+| Expansion | up to 6 units / 11.5 kWh+ (more with STREAM extras) | Scales, but each unit still small output |
+| Control | EcoFlow app (cloud), Wi-Fi/BT; units talk over LAN | HA via community/cloud API; **local HA control not proven** |
+
+**Checks before buying**
+- [ ] **Are panels actually included?** Title says 2,000 W panels; the box list shows only the battery and cables. Get panel model, wattage and Voc.
+- [ ] **Where do the panels go?** 4 panels ≈ 2 m × 1.1 m each. Garden/ground frame, flat roof, wall or shed is DIY-friendly. A pitched roof needs scaffold + roofer, which kills the "DIY" advantage. Cables are 2.95 m, so the battery sits near the panels.
+- [ ] **UK plug-in solar status:** the rules were being changed in 2025–26. Confirm this model is approved for UK plug-in use, and notify your DNO (G98) anyway.
+- [ ] Plug **directly into a wall socket** on a circuit with RCD protection. Not via an extension lead or an Eightree smart plug.
+
+**Realistic savings:** 2 kWp in the UK ≈ 1,700–1,900 kWh/year. With the 800 W cap and battery shifting,
+expect roughly **£300–500/year** (more with a smart tariff). That's a payback of about 4–6 years.
+The listing's "£1,729/year" is not realistic for this kit.
+
+**Fit with this plan**
+- ✅ Good **stage 0**: low cost, no electrician, learn real usage, backup socket for power cuts. Can move with you.
+- ❌ Not a whole-house system: 800 W output, 3.84 kWh, no export payments, cloud-first.
+- Van: can plug the van's hook-up into the off-grid socket (keep the van charger under ~2 kW) for a solar top-up. The outdoor hook-up circuit in section 5.1 is still the better long-term option.
+- A later full system (route A or B) makes it partly redundant. It could then move to a shed/garage or the outdoor hook-up spot.
 
 ### Sizing (fill in)
 
