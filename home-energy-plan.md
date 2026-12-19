@@ -136,6 +136,43 @@ a van top-up, and 3 kW stays under the G98 limit (simple DNO notification).
 - [ ] Home Assistant: EcoFlow cloud API / community integration. Ask about a local API or Modbus
 - [ ] Panel model, Voc, size, and whether 6 panels fit the roof
 
+### 3.3 Proposed panel layout: 6 × 500 W, south-facing, flat crown roof
+
+Estimated from an aerial photo; confirm on the installer survey.
+Assumes 500 W panels of about 2.0 × 1.13 m.
+
+```
+        N
+   ┌──────────── ~7 m ───────────┐
+   │  [ panel ][ panel ][ panel ]│  row 2
+   │        (gap ≈ 1.3 m)        │  ~4.5 m
+   │  [ panel ][ panel ][ panel ]│  row 1
+   └─────────────────────────────┘
+        S
+```
+
+| Item | Value |
+|---|---|
+| Panels | 6 × 500 W = **3 kWp** (matches the STREAM 5000 bundle) |
+| Orientation | Landscape, 3 per row, 2 rows, facing south |
+| Tilt | 10–15° on ballasted frames (no roof penetrations) |
+| Footprint | ~6 m wide × ~3.5 m deep (row ~1.1 m + gap ~1.3 m + row ~1.1 m); ~0.5 m edge clearance |
+| Height | ~0.3–0.4 m above the flat roof; not visible from the street |
+| Expected yield | ~2,700–3,000 kWh/year (south-east England) |
+
+**Why south rather than east–west:** more output per panel and best winter yield; 6 panels fits the
+bundle. East–west (8–10 panels at low tilt) only wins if adding more panels later.
+
+**Trade-offs:** tilted rows catch more wind (ballast/wind-load check needed); slight row-to-row
+shading early/late in midwinter.
+
+**Installer checks**
+- [ ] Measure the flat section; confirm material (felt / EPDM / GRP) and condition. Re-roof **before** panels if it's near end of life
+- [ ] Roof structure + ballast/wind-load check
+- [ ] Permitted development height limit for flat-roof panels
+- [ ] Panel Voc and how the 6 panels are wired across the EcoFlow's 4 MPPT inputs
+- [ ] Cable route from roof down to battery/inverter on the driveway side
+
 ### Sizing (fill in)
 
 | Item | How to find it | Value |
