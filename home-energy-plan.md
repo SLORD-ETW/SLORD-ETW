@@ -125,7 +125,7 @@ supply fan. Garage offers no DC advantage (not under the panel roof) and is cold
 - 🔧 Confirm the boiler is **room-sealed** (almost all modern condensing boilers are). The fan *supplies* air into the room, which is fine; an *extract* fan in a room with an open-flued boiler would not be
 - **Replace the existing (oversized) fan** with a small one; it was sized for drying the underfloor void:
   - Need: battery + boiler losses ~100–200 W → **~100–150 m³/h** keeps the room within ~5 °C of incoming air
-  - **100 mm (or 125 mm to match existing ducting) inline mixed-flow fan, EC motor**, ~5–15 W, quiet, with speed control
+  - **100 mm (or 125 mm to match existing ducting) inline mixed-flow fan, EC motor**, ~5–15 W, quiet, with speed control: i.e. a **good inline bathroom extractor**, fitted to blow *into* the room. Pick inline mixed-flow over a cheap wall-mounted axial fan, which loses most of its airflow once ducted
   - Backdraught shutter + intake grille/filter
   - Control: plug it into one of the **Eightree plugs** (ideal small load) and let Home Assistant switch it from a temperature sensor next to the battery (e.g. on above 25 °C, off below 22 °C)
 
