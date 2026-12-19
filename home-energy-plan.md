@@ -339,6 +339,34 @@ escape routes (hallways, stairs). Garage, outside wall or a dedicated enclosure 
 | **VAT** | Solar and batteries currently 0% VAT for homes (check it still applies when buying). |
 | **Tariff** | Smart import/export tariffs (e.g. Octopus Flux, Agile, Intelligent) pay off with a battery. HA has an Octopus integration. |
 
+### 4.1 DIY install, pay for testing only?
+
+Possible, but **"install, then get it tested" is not enough on its own** in England:
+
+| Issue | What it means |
+|---|---|
+| **Part P (Building Regs)** | New circuits / new consumer unit / outdoor circuits are notifiable. DIY is allowed **only** if you notify **Building Control before starting** (building notice + fee) or engage a **registered third-party certifier before starting**. An electrician testing afterwards can only give a condition report (EICR), which doesn't make it compliant |
+| **Electrician sign-off** | Most won't issue an installation certificate (EIC) for work they didn't oversee. Agree it **in advance** |
+| **Meter side** (isolator, Henley blocks) | Supplier/DNO only. Not DIY, not the electrician |
+| **DNO notification** (G98 battery/solar, EV charger) | Normally submitted by the installer; needs certified kit and the commissioning details |
+| **MCS** | DIY = **no MCS** → no Smart Export Guarantee payments (exports unpaid). Small loss here (zero-export most of the time) but real |
+| **Warranty** | EcoFlow says the STREAM 5000 must be hardwired by a qualified electrician. 🔧 Check DIY doesn't void the 10-year warranty |
+| **Insurance / selling the house** | Insurers and buyers' solicitors ask for EIC + Building Control completion certificate (+ MCS) |
+| **Tariffs** | 🔧 Check whether the EV tariff / charger maker needs a certified install |
+
+**Recommended split: owner does the labour, electrician connects and certifies (agreed before starting)**
+
+| You (DIY) | Electrician (registered, self-certifies) |
+|---|---|
+| Panel frames + ballast on the roof, laying panels | Anything at the consumer units: new battery CU, Henley/switch-fuse side, re-terminating the essentials circuit |
+| Cable containment: conduit down the outside wall, routes under the floor, cables pulled in but **not terminated** | DC terminations/isolators, battery/inverter connection, commissioning |
+| Battery plinth, wall fixings, noggins, heat alarm position | EV charger connection + earthing |
+| Fan, temperature sensor, Eightree plugs, Home Assistant, all automations | Testing, **EIC**, Part P notification, DNO notifications |
+| Outdoor socket/charger mounting boxes and cable routes | Hook-up socket circuit (RCBO) |
+
+Saves most of the labour cost, keeps everything certified, insurable and under warranty.
+⚠️ Panels are live whenever there's daylight (DC can arc and doesn't trip like AC): leave DC connections to the electrician or cover the panels.
+
 ---
 
 ## 5. Tying the van in
