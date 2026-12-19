@@ -106,7 +106,22 @@ The boiler flue goes out through the **smaller single-storey flat roof**, not th
   - Sub-main clipped to joist sides or in conduit, clear of the water main (blue MDPE); airbricks kept clear
   - Floor is **insulated between the joists** down to the ventilated zone: cables buried in insulation must be **derated** (they run hotter). Either size the sub-main for it or run it **below the insulation** in the ventilated void
   - 🔧 Battery room vs **bedroom** next door: confirm fire separation (full-height plastered wall, no openings; old garage window now blocked), and fit an **interlinked heat alarm** in the battery room
-  - 🔧 **Garage** adjacent? A garage is the preferred battery location in PAS 63100 and is nearer the driveway (van hook-up). Compare with the boiler room
+  - Alternative location: the **garage** (see comparison below)
+
+**Battery location: boiler room vs garage** (get installers to quote both)
+
+| | Boiler room | Garage (under the main roof with the panels) |
+|---|---|---|
+| Grid feed from main CU | ~4 m ✅ | Longer ❌ |
+| Essentials circuit | Next door ✅ | Backup output must run back to it ❌ |
+| DC from panels | Long (down outside wall) ❌ | **Short** ✅ (matters most if PV inputs are low-voltage, e.g. 60 V) |
+| PAS 63100 guidance | OK with separation + heat alarm | **Preferred location** ✅ |
+| Next to a bedroom | Yes (needs good separation) | No ✅ |
+| Temperature | Warm (check summer) | Cold in winter (check self-heating / min. charge temp) |
+| Other | – | Protect from vehicle impact (barrier/bollard); keep dry; security |
+
+💡 Rule of thumb: **long AC runs are cheap, long low-voltage DC runs are not**. If the STREAM 5000's PV inputs are low-voltage,
+the garage probably wins; if they're high-voltage strings, the boiler room's simpler wiring probably wins.
   - 🔧 Confirm any old pipe lagging was removed with the old floor (if any remains, have it tested before disturbing)
 - [ ] Access for maintenance; not blocking the boiler service access
 
