@@ -65,8 +65,9 @@ physically close together. So no rewiring of appliances is needed:
 
 **Proposed layout: battery in the boiler room, own consumer unit**
 
-The main consumer unit is ~4 m from the boiler room. The boiler room already has roof access (flue) and sits next to the
-essential loads, so it's the natural hub:
+The main consumer unit is ~4 m from the boiler room. The boiler room is a **dedicated ground-floor room** with access to the
+**underfloor void** (ventilated suspended floor), and sits next to the essential loads, so it's the natural hub.
+The boiler flue goes out through the **smaller single-storey flat roof**, not the main crown roof.
 
 ```
  Grid ─► Meter ─► [CT clamp] ─► Main isolator ─► Henley blocks
@@ -76,7 +77,7 @@ essential loads, so it's the natural hub:
                                                               ▼
                               BOILER ROOM ── new "battery" consumer unit
                                               │
-           roof panels ── DC (short drop) ──► Battery / inverter (STREAM 5000)
+           roof panels ── DC (down outside wall) ─► Battery / inverter (STREAM 5000)
                                               │ backup (EPS) output
                                               ▼
                                    essential-loads section ─► fridge, freezer, boiler/CH (existing circuit, re-terminated here)
@@ -87,14 +88,16 @@ essential loads, so it's the natural hub:
 - **CT clamp / meter sensor on the incoming tails before the split**, so the battery sees the *whole* house's import/export (essential for overnight charging, solar and zero-export control).
 - If there's **no main isolator** after the meter, ask the supplier/DNO to fit one first (often free); work on the meter side is theirs.
 - Essentials circuit is re-terminated in the new unit (short run, loads are next door).
-- **DC from the roof** is a short drop via the boiler room. Shortest, cheapest, least loss.
+- **Sub-main (~4 m)** from the main CU can run through the **underfloor void**: neat, no surface trunking. Cables clipped/supported or in conduit, and **don't block the airbricks** / underfloor ventilation.
+- **DC from the crown roof** (two storeys up) to the ground-floor boiler room: run down an **outside wall in UV-rated conduit/trunking** (or via the loft and an internal void), entering the boiler room. Probably ~10–15 m. 🔧 Check the STREAM 5000's PV input voltage: if it's low-voltage (the Ultra X is max 60 V per input), the current is higher, so use thicker solar cable (e.g. 6 mm²) to limit losses, and there may be up to 4 cable pairs (one per input).
+- A **DC isolator** near the battery (and as required at the roof end).
 
 **Is the boiler room OK for the battery?** (PAS 63100 / manufacturer)
-- [ ] Not a loft, bedroom or escape route (hall, landing, stairs). A proper room off the main circulation is fine; if the "boiler room" is effectively in the loft, the battery must go elsewhere
+- [x] Dedicated ground-floor room, not a loft or bedroom. 🔧 Confirm it isn't on an escape route (not the only way out of the house, e.g. via a back door)
 - [ ] **Temperature:** boiler rooms run warm; LFP prefers below ~30–35 °C. Check summer temperature and ventilation
 - [ ] Clearances from the boiler, flue, gas pipework and any hot-water cylinder (manufacturer distances)
 - [ ] **Heat alarm** in the room (linked to the house alarms ideally)
-- [ ] Floor/wall can take the weight (two 5 kWh units are heavy)
+- [x] Ground floor: weight easy. 🔧 If it's a suspended timber floor, stand the battery on a solid base or wall-mount per manufacturer
 - [ ] Access for maintenance; not blocking the boiler service access
 
 🔧 Check before quoting:
@@ -272,8 +275,9 @@ shading early/late in midwinter.
 - [ ] Permitted development height limit for flat-roof panels
 - [ ] Panel Voc and how the 6 panels are wired across the EcoFlow's 4 MPPT inputs
 - [ ] Cable route from roof down to battery/inverter on the driveway side
-- [ ] **Boiler flue terminal on the roof:** keep the panels clear of it (manufacturer's clearance distance; exhaust and condensate plume), which may take some space from the flat section. Mark its position on the layout
-- [ ] Possible cable route down alongside the boiler/flue area (it already has roof access), keeping DC cables away from the flue itself
+- [x] Boiler flue exits via the **single-storey flat roof**, so the crown roof is clear for the full 6-panel layout
+- [ ] DC cable route from crown roof down an outside wall (UV-rated conduit) into the ground-floor boiler room
+- 💡 Later: the single-storey flat roof could take extra panels, keeping clear of the flue terminal (manufacturer clearance; exhaust plume)
 
 ### Sizing (fill in)
 
