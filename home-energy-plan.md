@@ -365,6 +365,12 @@ Possible, but **"install, then get it tested" is not enough on its own** in Engl
 | Outdoor socket/charger mounting boxes and cable routes | Hook-up socket circuit (RCBO) |
 
 Saves most of the labour cost, keeps everything certified, insurable and under warranty.
+
+**Two electrician visits make it work** (this is the "oversight" they need to sign the EIC):
+1. **Before closing up:** walk the routes, check cable types/sizes, containment, fixings, battery position. Fix anything flagged.
+2. **Second fix:** terminate to torque spec, commission, test, certify, notify.
+
+When asking for quotes, say up front: *"I'll do first fix and containment to your spec; I need you to inspect before I close up, then terminate, test and certify."* Many will agree if asked before work starts.
 ⚠️ Panels are live whenever there's daylight (DC can arc and doesn't trip like AC): leave DC connections to the electrician or cover the panels.
 
 ---
