@@ -169,6 +169,7 @@ or use the van / an off-grid socket for small extras. Whole-house backup needs a
 | House solar | ❓ None yet | 🔧 Roof orientation, shading, usable area |
 | House battery | ❓ None yet | 🔧 Location (garage/outside wall), size |
 | Electricity meter / tariff | ❓ | 🔧 Smart meter? Supplier/tariff? |
+| Main fuse | ✅ **100 A** single-phase (~23 kW) | Enough for 7 kW EV charger + battery charging + house; use the charger's load management as a safety net |
 | Consumer unit | ❓ | 🔧 Age, spare ways, RCD type, earthing (TN-C-S/PME?) |
 | Van | ✅ Sprinter, Victron (no GX), Truma Combi D 6 | 🔧 Van battery kWh, charger/inverter model, hook-up inlet rating, **is the Truma a "D 6 **E**" (electric elements)?** |
 | Parking | ❓ | 🔧 Distance from house to van spot (cable run) |
@@ -386,7 +387,7 @@ This changes the plan more than anything else so far:
 | **Tariff (goal 2)** | Owning an EV unlocks EV tariffs (e.g. Octopus Intelligent Go / Go-type: ~6 h of cheap overnight power). The **house battery charges in the same window**, so the house runs on cheap power all day |
 | **Emergency power (goal 1)** | A car with **V2L** (vehicle-to-load socket, ~2–3.6 kW) holds 40–60 kWh (EV) or 10–20 kWh (PHEV): fridge + freezer for **days to weeks**. Plug appliances straight into the car's V2L socket/adapter, never backfeed the house |
 | **Solar** | Smart charger can soak up surplus (minimum ~1.4 kW single-phase); priority order needed: house battery → car → van |
-| **Supply capacity** | 7 kW charger + battery charging + house load: check **main fuse size** (60/80/100 A) and whether the charger needs **load management**; DNO notification for the charger |
+| **Supply capacity** | 7 kW charger + battery charging + house load: main fuse is **100 A** ✅: worst case EV 32 A + battery ~10–15 A + cooker/shower/kettle still fits, but enable the charger's **load management** (CT on the incoming tails); DNO notification for the charger |
 | **House battery** | Must **not discharge into the car** while it charges (set a hold/charge-only mode during car charging; CT/meter placement matters) |
 | **Battery size** | Could stay at 10 kWh; V2L makes outage backup much stronger anyway |
 
@@ -514,4 +515,5 @@ This changes the plan more than anything else so far:
 - [ ] Battery grid-charge rate (kW) for overnight tariff
 - [ ] Boiler type and wattage; which tariffs am I eligible for?
 - [ ] One HA (house) or two linked (house + van)?
-- [ ] Which EV/PHEV? V2L? Main fuse size (60/80/100 A)?
+- [x] Main fuse: **100 A**
+- [ ] Which EV/PHEV? V2L?
