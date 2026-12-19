@@ -102,12 +102,9 @@ The boiler flue goes out through the **smaller single-storey flat roof**, not th
   - Non-combustible plinth/board on top (cement board or paving slab), as many installers do for batteries
   - 🔧 Record joist **spacing** (400/600 mm), **span** and grade (C16/C24) for the installer; get the exact battery weights
 - [ ] **Leak history** (floor fully re-joisted after a water leak): keep the battery **raised off the floor** (plinth) and away from below pipe joints / boiler / valves
-- [ ] **Underfloor void (neighbouring section) before cable work:**
-  - Clear old timber offcuts/debris (rot food, blocks airflow)
-  - Check white growths: plaster/mortar crumbs, or fungal (cotton-wool mycelium, grey strands, mushroom smell)? If fungal, get it looked at before closing up
-  - Probe the older joists/wall plates with a screwdriver for soft timber; check DPC under timber bearings
-  - **Old white pipe lagging: assume it may contain asbestos until tested**. Don't disturb; route cables away from it
-  - Sub-main clipped to joist sides or in conduit, off the ground, clear of the water main (blue MDPE); airbricks kept clear
+- [x] **Underfloor void:** joists and floor fully replaced after the leak, treated, cleared and vacuumed, **new concrete oversite base**. Sound route for the sub-main
+  - Sub-main clipped to joist sides or in conduit, clear of the water main (blue MDPE); airbricks kept clear
+  - 🔧 Confirm any old pipe lagging was removed with the old floor (if any remains, have it tested before disturbing)
 - [ ] Access for maintenance; not blocking the boiler service access
 
 🔧 Check before quoting:
