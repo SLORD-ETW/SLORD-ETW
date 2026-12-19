@@ -1,0 +1,255 @@
+# Home Energy & Automation Plan
+
+Extending the camper setup to the house: **house solar + battery**, smart plugs, and
+**tying the van in when it's parked at home**.
+
+> Status legend: ✅ known · 🔧 to check/confirm · ❓ unknown · 💡 suggestion
+>
+> Companion docs: [Camper integration plan](camper-integration.md) · [Fire TV Stick guide](fire-tv-stick-guide.md)
+>
+> ⚠️ Anything wired to the house supply or the grid must be designed and signed off by a
+> qualified electrician / MCS installer. This doc is for planning and for talking to installers.
+
+---
+
+## Contents
+
+1. [Equipment status](#1-equipment-status)
+2. [Target setup (overview)](#2-target-setup-overview)
+3. [House solar + battery: choosing a system](#3-house-solar--battery-choosing-a-system)
+4. [UK rules and paperwork](#4-uk-rules-and-paperwork)
+5. [Tying the van in](#5-tying-the-van-in)
+6. [Home Assistant: one brain for house + van](#6-home-assistant-one-brain-for-house--van)
+7. [Smart plugs (Eightree / Tuya)](#7-smart-plugs-eightree--tuya)
+8. [Automation ideas](#8-automation-ideas)
+9. [Network & security](#9-network--security)
+10. [Build order](#10-build-order)
+11. [Open questions](#11-open-questions)
+
+---
+
+## 1. Equipment status
+
+| Item | Status | Details / to do |
+|---|---|---|
+| Home broadband | ✅ Behind ISP **CGNAT** (traceroute hop 2 `100.127.x.x`), IPv6 available, router `192.168.1.1` | No port forwarding → use Tailscale (same as van) |
+| Smart plugs | ✅ 4× EIGHTREE 5GHz Smart Plug (Tuya / Smart Life, EU cloud), bought Oct 2025 | 🔧 Pair on 2.4 GHz; move to Tuya Local |
+| House solar | ❓ None yet | 🔧 Roof orientation, shading, usable area |
+| House battery | ❓ None yet | 🔧 Location (garage/outside wall), size |
+| Electricity meter / tariff | ❓ | 🔧 Smart meter? Supplier/tariff? |
+| Consumer unit | ❓ | 🔧 Age, spare ways, RCD type, earthing (TN-C-S/PME?) |
+| Van | ✅ Sprinter, Victron (no GX), Truma Combi D 6 | 🔧 Van battery kWh, charger/inverter model, hook-up inlet rating, **is the Truma a "D 6 **E**" (electric elements)?** |
+| Parking | ❓ | 🔧 Distance from house to van spot (cable run) |
+
+---
+
+## 2. Target setup (overview)
+
+```
+                    Grid ──► Meter ──► Consumer unit
+                                          │
+       Solar panels ──► Hybrid inverter ◄─┤──► House circuits (+ Eightree plugs)
+                             │            │
+                       House battery      └──► Outdoor 16A hook-up socket (own RCBO)
+                                                        │  smart contactor
+                                                        ▼
+                                              ┌───────────────────┐
+                                              │ VAN (parked)      │
+                                              │ charger/inverter  │
+                                              │ Victron battery   │
+                                              │ ESP32 · Truma     │
+                                              └───────────────────┘
+
+        Home Assistant (house) ◄── Wi-Fi when parked / Tailscale when away ──► Van ESP32 / Pi
+```
+
+- **Energy flows house → van** through an ordinary hook-up lead. Simple, safe and legal.
+- **Data flows both ways.** House Home Assistant decides when the van charges, based on solar surplus, house battery level and tariff.
+- **Van → house** is for backup power only, via a proper changeover switch (section 5.3).
+
+---
+
+## 3. House solar + battery: choosing a system
+
+**The main rule:** pick kit with **local control** (Modbus / local API / Home Assistant integration).
+Avoid systems that can only be controlled through a cloud app.
+
+| Route | Examples | Pros | Cons |
+|---|---|---|---|
+| **A. Victron ESS** | MultiPlus-II / Quattro + Cerbo GX + MPPT + LFP battery + grid meter | **Same ecosystem as the van**: one VRM portal and app for both. Very configurable, Modbus-TCP and MQTT locally, excellent HA support. | Fewer UK installers do it; more design work; usually dearer. Needs an installer who knows Victron ESS and G99/G98. |
+| **B. Mainstream hybrid with good local access** | GivEnergy (GivTCP), Sunsynk/Deye (Solar Assistant), Fox ESS (Modbus), Sigenergy | Many MCS installers, all-in-one, tidy, warranties. Local HA integrations exist. | Different app from the van. Check the exact model has a local option (firmware updates sometimes change this). |
+| **C. Cloud-first** | Some all-in-one units, Powerwall | Polished app | Weak or no local control; avoid for this project. |
+
+💡 **Recommendation:** if you enjoy the Victron side of the van, **A** gives one system end to end.
+If you want "installer fits it, it just works", choose **B** and confirm local Modbus/HA support *in writing* before buying.
+
+### Sizing (fill in)
+
+| Item | How to find it | Value |
+|---|---|---|
+| Annual use (kWh) | Bills / smart meter | |
+| Daily evening + overnight use (kWh) | Smart meter half-hourly data (Octopus app etc.) | |
+| Roof: orientation, pitch, shading | Look / Google Sunroof-style tools / installer survey | |
+| Panel array (kWp) | Installer | |
+| Battery (kWh) | Roughly evening + overnight use, **plus van top-up** (section 5) | |
+
+Rule of thumb: a battery covering one evening+night of house use, plus the van's battery
+capacity if you want to charge the van from stored solar.
+
+### Battery location
+UK guidance (PAS 63100) says home batteries should **not** go in lofts, bedrooms or
+escape routes (hallways, stairs). Garage, outside wall or a dedicated enclosure is typical.
+
+---
+
+## 4. UK rules and paperwork
+
+| Item | What it means |
+|---|---|
+| **DNO notification** | **G98**: small systems (up to 16A per phase, ~3.68 kW of inverter) → notify within 28 days. **G99**: bigger → apply *before* installing. Installer normally handles it. |
+| **MCS certification** | Needed to get paid for export (**Smart Export Guarantee**). Use an MCS installer. |
+| **Part P / Building Regs** | Notifiable electrical work → certified electrician. |
+| **Planning** | Most roof solar is permitted development; check if listed building / conservation area. |
+| **VAT** | Solar and batteries currently 0% VAT for homes (check it still applies when buying). |
+| **Tariff** | Smart import/export tariffs (e.g. Octopus Flux, Agile, Intelligent) pay off with a battery. HA has an Octopus integration. |
+
+---
+
+## 5. Tying the van in
+
+### 5.1 House → van charging (do this) ✅
+
+1. Electrician fits an **outdoor 16A blue (BS EN 60309) socket** on its **own RCBO circuit**, near where the van parks.
+   - Ask about earthing: on a PME supply, outdoor sockets for vehicles may need extra measures. Let the electrician decide.
+2. Van plugs in with a normal hook-up lead. The van's own charger (or MultiPlus) charges the van battery.
+3. Put a **smart contactor / DIN-rail smart relay** (e.g. Shelly Pro or similar, rated for 16A continuous) on that circuit so Home Assistant can switch it.
+   - **Don't** use an Eightree 13A plug for this: hook-up loads run for hours near the limit.
+4. Optional: control the **charge current** rather than just on/off:
+   - Van **Victron MultiPlus/Quattro** → input current limit can be set remotely once the van has a GX or Venus OS Pi (camper plan, section 4 option C).
+   - Simple standalone charger → on/off only, which is fine.
+
+### 5.2 Smart charging logic
+Charge the van when **any** of these is true:
+- Solar surplus (house exporting more than X W for Y minutes)
+- House battery above e.g. 80% and still sunny
+- Cheap tariff slot (overnight / Agile negative or low price)
+- Trip planned for tomorrow (calendar or a HA toggle) → charge to 100% regardless
+
+Stop when: van battery full, house battery low in the evening, or expensive tariff slot.
+
+💡 If the heater is a **Combi D 6 E**, its 230V elements can heat the van and hot water from
+solar surplus too: free pre-heat before a trip instead of burning diesel.
+
+### 5.3 Van → house (backup only) ⚠️
+The van battery is small compared with a house battery, so van→house only makes sense as
+**emergency backup** for a few circuits (fridge, router, lights, boiler controls) during a power cut.
+
+- **Only** with an electrician-fitted **changeover switch / interlock** (or a hybrid inverter's own backup/EPS port) that isolates the house from the grid.
+- **Never** feed the house through a plug ("suicide lead"): it can energise the grid and kill line workers, and makes plug pins live.
+- Many hybrid inverters (route A or B) offer **EPS/backup** from the house battery anyway. That may cover backup without involving the van.
+
+### 5.4 Not realistic
+- Direct DC linking of van and house batteries: different voltages and chemistry, too complicated, no benefit.
+- Vehicle-to-grid: the Sprinter is diesel; this only applies to EVs with bidirectional chargers.
+
+---
+
+## 6. Home Assistant: one brain for house + van
+
+| Option | How | Notes |
+|---|---|---|
+| **A. One HA at home** ⭐ | House Pi/mini-PC runs HA. Van ESP32 reports to it via home Wi-Fi when parked, and via **Tailscale** when away (van needs a small Tailscale node: van Pi or the 5G hub/router) | One dashboard. Van automations stop if the van loses signal, so keep frost/low-battery protection **on the ESP32 itself**. |
+| B. HA in both, linked | Van keeps its own HA (camper plan); house HA pulls van entities with the *Remote Home Assistant* custom integration | Van works fully offline; house sees everything when connected. A bit more to maintain. |
+
+💡 Start with **B** if the van Pi is already planned; otherwise **A**.
+
+### Presence: "van is at home"
+- Van ESP32 or Pi appears on the home Wi-Fi → `binary_sensor.van_at_home`
+- Or GPS from the head unit / phone, or the hook-up contactor drawing current
+- Give the van a known Wi-Fi network: add your home SSID to the van ESP32/Pi so it switches over automatically when parked.
+
+### Integrations to add (house)
+- Inverter: Victron (Modbus/MQTT), GivTCP, Solar Assistant, etc.
+- Energy dashboard: grid import/export, solar, battery, van charging as an individual device
+- **Octopus Energy** (or your supplier) for tariff prices
+- **Tuya Local** for the Eightree plugs (section 7)
+- Smart contactor for the van hook-up
+- Weather/solar forecast (**Forecast.Solar** or **Solcast**) for "tomorrow will be sunny, don't grid-charge tonight"
+
+---
+
+## 7. Smart plugs (Eightree / Tuya)
+
+| Step | Notes |
+|---|---|
+| Pair | Smart Life app, **2.4 GHz** Wi-Fi (temporary 2.4-only SSID if pairing fails) |
+| Network | Put on a **guest / IoT** Wi-Fi network if the router supports it |
+| Home Assistant | Get local keys (Tuya IoT developer account or `tinytuya`) → **Tuya Local** integration → works without internet |
+| Lock down | Once local control works, optionally block the plugs' internet access at the router |
+| Re-flash? | 5 GHz model likely Realtek (e.g. RTL8720CF) → needs opening + serial flashing. **Not worth it** for now; mains device. |
+
+### Good uses with solar
+- Measure appliance use (washing machine, dehumidifier, freezer) → feeds sizing in section 3
+- Run flexible loads on solar surplus: dehumidifier, towel rail, small heater with a thermostat of its own, battery tool chargers
+- **Not** for: high continuous loads near 13A, anything unsafe to switch on unattended, the van hook-up
+
+---
+
+## 8. Automation ideas
+
+| Trigger | Action |
+|---|---|
+| Solar surplus > 1.5 kW for 10 min | Van contactor on; then Eightree flexible loads |
+| House battery < 30% after 18:00 | Van contactor off; flexible loads off |
+| Cheap tariff slot | Charge house battery to forecast target; charge van if trip tomorrow |
+| Solar forecast high tomorrow | Don't grid-charge house battery overnight |
+| Trip planned (calendar / toggle) | Van to 100%, Truma pre-heat (electric if D 6 E) 1 h before leaving |
+| Van leaves home | Contactor off; notify van battery % |
+| Van arrives home | Contactor on if conditions allow; notify |
+| Power cut (grid lost) | Notify; shed non-essential loads |
+| Frost (van parked) | Van frost protection, using hook-up power if available |
+
+---
+
+## 9. Network & security
+
+- Both home and van are behind **CGNAT**: no port forwarding, which is good for security. Use **Tailscale** for remote access to both.
+- Separate **IoT network** for plugs, inverter and van devices where the router allows it.
+- Inverter/battery: disable remote vendor access you don't need; keep firmware updated; keep a local control path.
+- Unique passwords + 2FA on Smart Life, inverter cloud, VRM, Octopus, Home Assistant.
+- Keep the Smart Life diagnostic logs private (they include your account email).
+
+---
+
+## 10. Build order
+
+1. **Measure**
+   - [ ] Pair Eightree plugs (2.4 GHz), Tuya Local into HA; log appliance use
+   - [ ] Get smart-meter half-hourly data; fill in sizing table
+2. **Van basics** (camper plan sections 4–6)
+   - [ ] ESP32 Victron + Truma → HA; van presence on home Wi-Fi
+3. **Hook-up point**
+   - [ ] Electrician: outdoor 16A socket, own RCBO, smart contactor
+   - [ ] HA: van charging on/off from a simple rule
+4. **Solar + battery**
+   - [ ] Decide route A (Victron) or B (hybrid with local access)
+   - [ ] 2–3 MCS installer quotes; confirm local HA control, battery location, G98/G99, backup/EPS
+5. **Smart energy**
+   - [ ] Tariff change, solar forecast, full automation set (section 8)
+6. **Backup (optional)**
+   - [ ] EPS circuits from house battery, and/or changeover for van inverter
+
+---
+
+## 11. Open questions
+
+- [ ] Roof orientation, shading, usable area
+- [ ] Battery location (garage / outside wall?)
+- [ ] Current annual and overnight kWh use; supplier and tariff; smart meter?
+- [ ] Consumer unit age, spare ways, earthing type
+- [ ] Route A (Victron ESS) or B (mainstream hybrid)?
+- [ ] Van: battery kWh, charger/inverter model, hook-up inlet rating
+- [ ] Truma: Combi D 6 or **D 6 E**?
+- [ ] Distance from consumer unit to van parking spot
+- [ ] Backup power wanted during power cuts? Which circuits?
+- [ ] One HA (house) or two linked (house + van)?

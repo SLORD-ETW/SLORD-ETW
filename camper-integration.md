@@ -5,7 +5,7 @@ entertainment and a single dashboard**, with **no paid connectivity plans**.
 
 > Status legend: ✅ known · 🔧 to check/confirm · ❓ unknown · 💡 suggestion
 >
-> Companion doc: [Fire TV Stick guide](fire-tv-stick-guide.md) (SmartTube, no Shorts, debloat).
+> Companion docs: [Fire TV Stick guide](fire-tv-stick-guide.md) (SmartTube, no Shorts, debloat) · [Home energy plan](home-energy-plan.md) (house solar/battery, van at home).
 
 ---
 
