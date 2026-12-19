@@ -63,10 +63,44 @@ physically close together. So no rewiring of appliances is needed:
 - The boiler's fused spur, and the fridge/freezer sockets, stay exactly where they are.
 - Cost and disruption should be low: one circuit moved, short cable at the consumer-unit end.
 
+**Proposed layout: battery in the boiler room, own consumer unit**
+
+The main consumer unit is ~4 m from the boiler room. The boiler room already has roof access (flue) and sits next to the
+essential loads, so it's the natural hub:
+
+```
+ Grid ─► Meter ─► [CT clamp] ─► Main isolator ─► Henley blocks
+                                                   │        │
+                                      existing main CU      switch-fuse (origin protection)
+                                      (all other circuits)    │  ~4 m sub-main
+                                                              ▼
+                              BOILER ROOM ── new "battery" consumer unit
+                                              │
+           roof panels ── DC (short drop) ──► Battery / inverter (STREAM 5000)
+                                              │ backup (EPS) output
+                                              ▼
+                                   essential-loads section ─► fridge, freezer, boiler/CH (existing circuit, re-terminated here)
+```
+
+- **Supply split before the main CU** (Henley blocks / split after the meter) → existing house wiring untouched.
+- **> 3 m from the meter**, so the new feed needs **protection at the origin** (switch-fuse) and a properly sized sub-main, not just long meter tails.
+- **CT clamp / meter sensor on the incoming tails before the split**, so the battery sees the *whole* house's import/export (essential for overnight charging, solar and zero-export control).
+- If there's **no main isolator** after the meter, ask the supplier/DNO to fit one first (often free); work on the meter side is theirs.
+- Essentials circuit is re-terminated in the new unit (short run, loads are next door).
+- **DC from the roof** is a short drop via the boiler room. Shortest, cheapest, least loss.
+
+**Is the boiler room OK for the battery?** (PAS 63100 / manufacturer)
+- [ ] Not a loft, bedroom or escape route (hall, landing, stairs). A proper room off the main circulation is fine; if the "boiler room" is effectively in the loft, the battery must go elsewhere
+- [ ] **Temperature:** boiler rooms run warm; LFP prefers below ~30–35 °C. Check summer temperature and ventilation
+- [ ] Clearances from the boiler, flue, gas pipework and any hot-water cylinder (manufacturer distances)
+- [ ] **Heat alarm** in the room (linked to the house alarms ideally)
+- [ ] Floor/wall can take the weight (two 5 kWh units are heavy)
+- [ ] Access for maintenance; not blocking the boiler service access
+
 🔧 Check before quoting:
 - [ ] Turn that breaker off and confirm **only** fridge, freezer and boiler/CH (+ controls) lose power, nothing else (e.g. kitchen sockets, kettle, immersion) that would overload the backup output
 - [ ] Note the breaker rating and whether it's RCD/RCBO protected
-- [ ] Where the main consumer unit is relative to the battery location (the battery normally sits near the consumer unit)
+- [x] Main consumer unit ~4 m from the boiler room → battery in boiler room with its own CU (above)
 
 - Fallback if the chosen system has **no** hardwired backup: off-grid socket on the battery + **boiler on a plug-in changeover** (fused plug & socket or a boiler changeover switch fitted by an electrician). Manual, but works.
 - **Never** backfeed through a plug lead (see 5.3).
