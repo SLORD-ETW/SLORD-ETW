@@ -104,6 +104,9 @@ The boiler flue goes out through the **smaller single-storey flat roof**, not th
 - [ ] **Leak history** (floor fully re-joisted after a water leak): keep the battery **raised off the floor** (plinth) and away from below pipe joints / boiler / valves
 - [x] **Underfloor void:** joists and floor fully replaced after the leak, treated, cleared and vacuumed, **new concrete oversite base**. Sound route for the sub-main
   - Sub-main clipped to joist sides or in conduit, clear of the water main (blue MDPE); airbricks kept clear
+  - Floor is **insulated between the joists** down to the ventilated zone: cables buried in insulation must be **derated** (they run hotter). Either size the sub-main for it or run it **below the insulation** in the ventilated void
+  - 🔧 Battery room vs **bedroom** next door: confirm fire separation (full-height plastered wall, no openings; old garage window now blocked), and fit an **interlinked heat alarm** in the battery room
+  - 🔧 **Garage** adjacent? A garage is the preferred battery location in PAS 63100 and is nearer the driveway (van hook-up). Compare with the boiler room
   - 🔧 Confirm any old pipe lagging was removed with the old floor (if any remains, have it tested before disturbing)
 - [ ] Access for maintenance; not blocking the boiler service access
 
