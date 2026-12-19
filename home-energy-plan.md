@@ -110,20 +110,20 @@ The boiler flue goes out through the **smaller single-storey flat roof**, not th
 
 **Battery location: boiler room vs garage** (get installers to quote both)
 
-| | Boiler room | Garage (under the main roof with the panels) |
+| | Boiler room | Garage (under the small single-storey roof with the roof lantern) |
 |---|---|---|
 | Grid feed from main CU | ~4 m ✅ | Longer ❌ |
 | Essentials circuit | Next door ✅ | Backup output must run back to it ❌ |
-| DC from panels | Long (down outside wall) ❌ | **Short** ✅ (matters most if PV inputs are low-voltage, e.g. 60 V) |
+| DC from panels | Long (down outside wall) ❌ | Also long: not under the panel roof ❌ |
 | PAS 63100 guidance | OK with separation + heat alarm | **Preferred location** ✅ |
 | Next to a bedroom | Yes (needs good separation) | No ✅ |
-| Temperature | Warm (check summer) | Cold in winter (check self-heating / min. charge temp) |
+| Temperature | Warm, but **existing fan pulls in fresh air** ✅ | **Cold in winter** ❌ (charging limited / self-heating uses energy) |
 | Other | – | Protect from vehicle impact (barrier/bollard); keep dry; security |
 
-💡 Rule of thumb: **long AC runs are cheap, long low-voltage DC runs are not**. If the STREAM 5000's PV inputs are low-voltage,
-the garage probably wins; if they're high-voltage strings, the boiler room's simpler wiring probably wins.
-  - 🔧 Confirm any old pipe lagging was removed with the old floor (if any remains, have it tested before disturbing)
-- [ ] Access for maintenance; not blocking the boiler service access
+✅ **Decision: boiler room.** Shortest grid feed, essentials next door, warm in winter, ventilated by the existing
+supply fan. Garage offers no DC advantage (not under the panel roof) and is cold.
+- 🔧 Confirm the boiler is **room-sealed** (almost all modern condensing boilers are). The fan *supplies* air into the room, which is fine; an *extract* fan in a room with an open-flued boiler would not be
+- Fan on during hot spells (could be switched by Home Assistant from a battery/room temperature sensor)
 
 🔧 Check before quoting:
 - [ ] Turn that breaker off and confirm **only** fridge, freezer and boiler/CH (+ controls) lose power, nothing else (e.g. kitchen sockets, kettle, immersion) that would overload the backup output
