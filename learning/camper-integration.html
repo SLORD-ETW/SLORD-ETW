@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camper Integration Plan</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1d2330; --muted:#5b6475; --accent:#1f6f8b; --soft:#eef5f8; --line:#d5dde5; --warn:#8a5a00; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: var(--accent); }
+  h2 { font-size: 14.5pt; margin: 18pt 0 6pt; color: var(--accent); border-bottom: 1.5pt solid var(--accent); padding-bottom: 2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 4pt 0 6pt; }
+  ul, ol { margin: 3pt 0 7pt; padding-left: 16pt; }
+  li { margin: 1.5pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 9pt; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid var(--line); padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f3f5f8; padding: 0 2pt; border-radius: 2pt; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; line-height: 1.38; background: #f3f5f8; border: 0.6pt solid var(--line); border-radius: 3pt; padding: 6pt 8pt; margin: 5pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+  .sub { color: var(--muted); font-size: 11pt; margin-bottom: 10pt; }
+  .meta { display: flex; gap: 8pt; flex-wrap: wrap; margin: 8pt 0 4pt; }
+  .meta span { background: var(--soft); border-radius: 10pt; padding: 2pt 9pt; font-size: 9pt; }
+  .box { border-left: 3pt solid var(--accent); background: var(--soft); padding: 5pt 9pt; margin: 7pt 0; break-inside: avoid; }
+  .warn { border-left-color: #c98a00; background: var(--warnbg); }
+  .ex { border: 0.8pt dashed var(--accent); border-radius: 3pt; padding: 5pt 9pt; margin: 7pt 0; break-inside: avoid; }
+  .ex b.t { color: var(--accent); }
+  .block { break-before: page; }
+  .tag { display:inline-block; font-size: 8.5pt; color:#fff; background: var(--accent); border-radius: 8pt; padding: 0 7pt; margin-left: 6pt; vertical-align: 2pt; }
+  .check li { list-style: none; margin-left: -12pt; }
+  .check li::before { content: "☐  "; }
+  .small { font-size: 8.8pt; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  h2 { break-before: auto; }
+  h1 + p, h1 + blockquote { color: var(--muted); }
+  blockquote { border-left: 3pt solid var(--accent); background: var(--soft); margin: 7pt 0; padding: 4pt 9pt; }
+  ol { padding-left: 22pt; }
+  hr { border: none; border-top: 0.6pt solid var(--line); margin: 10pt 0; }
+  td code, li code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1 id="camper-integration-plan">Camper Integration Plan</h1>
+<p>Bringing the camper's existing kit together: <strong>power
+monitoring, heating, internet, entertainment and a single
+dashboard</strong>, with <strong>no paid connectivity
+plans</strong>.</p>
+<blockquote>
+<p>Status legend: ✅ known · 🔧 to check/confirm · ❓ unknown · 💡
+suggestion</p>
+<p>Companion doc: <a href="fire-tv-stick-guide.md">Fire TV Stick
+guide</a> (SmartTube, no Shorts, debloat).</p>
+</blockquote>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li><a href="#1-equipment-status">Equipment status</a></li>
+<li><a href="#2-target-setup-overview">Target setup (overview)</a></li>
+<li><a href="#3-network-5g-hub">Network: 5G hub</a></li>
+<li><a href="#4-victron-no-gx-device">Victron (no GX device)</a></li>
+<li><a href="#5-truma-combi-d-6">Truma Combi D 6</a></li>
+<li><a href="#6-home-assistant-the-glue">Home Assistant: the
+glue</a></li>
+<li><a href="#7-remote-access-tailscale">Remote access
+(Tailscale)</a></li>
+<li><a href="#8-android-head-unit">Android head unit</a></li>
+<li><a href="#9-entertainment">Entertainment</a></li>
+<li><a href="#10-old-apple-tv">Old Apple TV</a></li>
+<li><a href="#11-power-budget--wiring">Power budget &amp;
+wiring</a></li>
+<li><a href="#12-shopping-list">Shopping list</a></li>
+<li><a href="#13-build-order">Build order</a></li>
+<li><a href="#14-open-questions">Open questions</a></li>
+</ol>
+<hr />
+<h2 id="1-equipment-status">1. Equipment status</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Status</th>
+<th>Details / to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5G hub</td>
+<td>✅ Generic rebadged Chinese CPE (branded splash screen)</td>
+<td>🔧 Model/chipset, 12V input range, LAN port, SIM lock</td>
+</tr>
+<tr class="even">
+<td>Heater</td>
+<td>✅ Truma Combi D 6 (diesel heating + hot water)</td>
+<td>🔧 Panel type: CP classic / CP plus / iNet X</td>
+</tr>
+<tr class="odd">
+<td>Victron</td>
+<td>✅ No GX device</td>
+<td>🔧 List devices (SmartShunt, MPPT, Orion, inverter…) and ports
+(Bluetooth / VE.Direct)</td>
+</tr>
+<tr class="even">
+<td>Vehicle</td>
+<td>✅ Mercedes Sprinter (W907-style dash)</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>Head unit</td>
+<td>✅ 10.1" budget quad-core, model <strong>K2401P</strong>, sold as
+"Android 15", 4+64 GB, wireless CarPlay/AA, GPS, Wi-Fi. USB updater app
+V3.7.6. On the hub's Wi-Fi (<code>192.168.0.x</code>)</td>
+<td>✅ CPU-Z: 4× Cortex-A53 1.8 GHz, PowerVR GE8300, <strong>real
+Android 10 (API 29)</strong>, 32-bit, patch 2021-01. 🔧 Exact chip name,
+MCU version. Limited settings, voice broken, mic not switchable, weak
+Bluetooth</td>
+</tr>
+<tr class="even">
+<td>Apple TV</td>
+<td>❓ ~15 years old</td>
+<td>🔧 Model number on underside</td>
+</tr>
+<tr class="odd">
+<td>TV / screen</td>
+<td>❓</td>
+<td>🔧 Size, 12V or 230V, 4K or HD</td>
+</tr>
+<tr class="even">
+<td>Camper Fire Stick</td>
+<td>💡 Use a spare from home</td>
+<td>Pick model to match TV (see section 9)</td>
+</tr>
+<tr class="odd">
+<td>Small computer</td>
+<td>💡 Raspberry Pi (if owned)</td>
+<td>For Home Assistant</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-target-setup-overview">2. Target setup (overview)</h2>
+<pre><code>                         ┌───────────────────────────┐
+     Internet ◄── 5G ───►│   5G hub (Wi-Fi + LAN)     │
+                         └──────┬─────────┬───────────┘
+                    Wi-Fi/LAN   │         │   Wi-Fi
+          ┌─────────────────────┘         └──────────────────────┐
+          ▼                                                      ▼
+ ┌──────────────────┐   Wi-Fi   ┌───────────────────┐   ┌──────────────────┐
+ │ Raspberry Pi     │◄─────────►│ ESP32 (near        │   │ Head unit        │
+ │ Home Assistant   │           │ battery/heater)    │   │ HA dashboard,    │
+ │ + Tailscale      │           │ • Victron BLE read │   │ SmartTube, maps  │
+ └──────────────────┘           │ • Truma LIN bus    │   └──────────────────┘
+          ▲                     └───┬──────────┬─────┘   ┌──────────────────┐
+          │ Tailscale               │BLE       │LIN      │ Fire Stick + TV  │
+          ▼                         ▼          ▼         │ SmartTube, HA,   │
+   Phone (anywhere)          Victron devices  Truma      │ Jellyfin         │
+                                              CP plus    └──────────────────┘</code></pre>
+<ul>
+<li><strong>5G hub</strong> = the only internet connection. Everything
+joins its Wi-Fi.</li>
+<li><strong>ESP32</strong> sits near the Victron gear (and Truma panel),
+reads them locally, and sends data over Wi-Fi. This solves the head
+unit's weak Bluetooth range.</li>
+<li><strong>Home Assistant</strong> on a Pi pulls it all into one
+dashboard and runs automations.</li>
+<li><strong>Tailscale</strong> gives remote access from your phone
+despite mobile CGNAT.</li>
+<li><strong>Head unit / Fire Stick / phone</strong> all show the same
+dashboard.</li>
+</ul>
+<hr />
+<h2 id="3-network-5g-hub">3. Network: 5G hub</h2>
+<h3 id="checks">Checks</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Model/chipset:</strong>
+label underneath, or admin page <em>About / Device info</em> (try
+<code>192.168.0.1</code>, <code>192.168.1.1</code>,
+<code>192.168.8.1</code>). The original OEM model can unlock better
+settings/firmware.</label></li>
+<li><label><input type="checkbox" /><strong>Splash screen / captive
+portal:</strong> look for a setting to disable it. If it can't be
+removed it only affects a browser's first page, not the Fire Stick,
+Victron or Home Assistant.</label></li>
+<li><label><input type="checkbox" /><strong>Power input:</strong>
+usually 12V DC barrel. Battery voltage swings ~11.5–14.6V, so confirm
+the accepted range or fit a <strong>12V regulated DC-DC
+converter</strong>. Fuse the feed.</label></li>
+<li><label><input type="checkbox" /><strong>LAN port:</strong> use
+Ethernet for the Pi if possible (more reliable than Wi-Fi).</label></li>
+<li><label><input type="checkbox" /><strong>SIM lock:</strong> confirm
+it takes any network's SIM.</label></li>
+<li><label><input type="checkbox" /><strong>DHCP reservations:</strong>
+give the Pi, ESP32, head unit and Fire Stick fixed addresses, if
+supported.</label></li>
+</ul>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>Mobile networks use <strong>CGNAT</strong>, so <strong>port
+forwarding won't work</strong>. See <a
+href="#7-remote-access-tailscale">section 7</a>.</li>
+<li>Power draw ~8–15W ≈ <strong>15–25 Ah/day</strong> if left on 24/7.
+Consider auto-off at low battery.</li>
+<li>💡 <em>Optional later:</em> a GL.iNet travel router behind the hub
+gives a proper interface, DHCP reservations and built-in Tailscale. The
+hub then just supplies the 5G connection.</li>
+</ul>
+<hr />
+<h2 id="4-victron-no-gx-device">4. Victron (no GX device)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>How</th>
+<th>Cost</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A. ESP32 reading Victron BLE</strong> ⭐</td>
+<td>Small board near the battery reads the Bluetooth "Instant readout"
+broadcasts and sends them over Wi-Fi to Home Assistant</td>
+<td>~£5–10</td>
+<td>Needs each device's <strong>encryption key</strong>: VictronConnect
+→ device → ⚙ → <em>Product info → Instant readout</em>. No wiring into
+the Victron system.</td>
+</tr>
+<tr class="even">
+<td>B. Home Assistant Victron BLE integration</td>
+<td>Pi reads the broadcasts directly</td>
+<td>Pi only</td>
+<td>Pi must be in Bluetooth range of the Victron devices.</td>
+</tr>
+<tr class="odd">
+<td>C. Pi running Venus OS + VE.Direct cables</td>
+<td>Pi acts like a Cerbo GX: VRM portal, Remote Console, full data</td>
+<td>Pi + ~£15–30 per cable</td>
+<td>Wired, most reliable. Only for devices with a VE.Direct port.
+"Large" image adds Node-RED and Signal K.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommended:</strong> start with <strong>A</strong>.
+VictronConnect on your phone still works for setup and firmware
+updates.</p>
+<h3 id="to-do">To do</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />List every Victron device and
+whether it has Bluetooth / VE.Direct</label></li>
+<li><label><input type="checkbox" />Record encryption keys (keep them
+private)</label></li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th>Model</th>
+<th>Bluetooth?</th>
+<th>VE.Direct?</th>
+<th>Key recorded?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-truma-combi-d-6">5. Truma Combi D 6</h2>
+<p>Integration depends on the <strong>control panel</strong>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Panel</th>
+<th>How to recognise</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>CP classic</strong></td>
+<td>Two analog rotary dials</td>
+<td>No digital interface. Not worth hacking.</td>
+</tr>
+<tr class="even">
+<td><strong>CP plus</strong></td>
+<td>One rotary knob + small digital display ("iNet ready")</td>
+<td><strong>Truma iNet Box</strong> (official, Bluetooth app) or
+<strong>DIY ESP32 + LIN transceiver running the community ESPHome
+<code>truma_inetbox</code> project</strong>, plugged into the panel's
+spare LIN port → Combi in Home Assistant</td>
+</tr>
+<tr class="odd">
+<td><strong>iNet X</strong></td>
+<td>Large colour touchscreen</td>
+<td>Truma app over Bluetooth. HA support is newer and more limited.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>With <strong>CP plus + ESP32</strong>: control heating and hot water
+from your phone over 5G, with no Truma subscription or SIM.</li>
+<li>The <strong>same ESP32</strong> may be able to do both the Truma LIN
+bus and Victron BLE. Check the projects support that combination;
+otherwise use two boards.</li>
+<li>🔧 Confirm the community project lists the <strong>Combi D
+6</strong> (diesel) as supported before buying parts.</li>
+</ul>
+<h3 id="to-do-1">To do</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />Identify panel type (photo
+it)</label></li>
+<li><label><input type="checkbox" />Check for a spare LIN port on the
+panel / heater</label></li>
+</ul>
+<hr />
+<h2 id="6-home-assistant-the-glue">6. Home Assistant: the glue</h2>
+<p>Run <strong>Home Assistant OS</strong> on a Raspberry Pi (Pi 4 or 5
+recommended; a Pi 3 works for a light setup).</p>
+<h3 id="integrations">Integrations</h3>
+<ul>
+<li><strong>ESPHome:</strong> the ESP32 (Victron data + Truma
+control)</li>
+<li><strong>Victron BLE</strong> (option B), if not using the ESP32 for
+Victron</li>
+<li><strong>Tailscale</strong> add-on for remote access</li>
+<li>Optional: temperature/humidity sensors, tank levels, door sensors,
+5G hub (if it exposes an API)</li>
+</ul>
+<h3 id="dashboard-ideas">Dashboard ideas</h3>
+<ul>
+<li>Battery % and voltage, solar input, load, time remaining</li>
+<li>Heater: mode, target temperature, hot water on/off, current
+temperature</li>
+<li>Inside/outside temperature</li>
+<li>Data usage (if the hub exposes it)</li>
+</ul>
+<p>Keep a <strong>simple, light dashboard</strong> for the head unit;
+it's a low-power device.</p>
+<h3 id="automation-ideas">Automation ideas</h3>
+<ul>
+<li>Battery below X% → turn off 5G hub / TV (via a 12V relay or smart
+switch)</li>
+<li>Pre-heat before arrival (from your phone over Tailscale)</li>
+<li>Frost protection: heater on if inside temperature drops below
+5°C</li>
+<li>Alert to phone if battery is low or temperature is out of range</li>
+</ul>
+<hr />
+<h2 id="7-remote-access-tailscale">7. Remote access (Tailscale)</h2>
+<p>Mobile networks use <strong>CGNAT</strong>, so you can't open ports
+to reach the camper.</p>
+<ul>
+<li><strong>Tailscale</strong> (free for personal use): install the
+add-on in Home Assistant and the app on your phone. Open the HA app from
+anywhere as if you were in the camper.</li>
+<li>Alternative: <strong>Home Assistant Cloud (Nabu Casa)</strong>,
+paid.</li>
+<li><strong>VRM</strong> works without either (outbound connection) –
+but only with a GX device or Venus OS (option C in section 4).</li>
+</ul>
+<hr />
+<h2 id="8-android-head-unit">8. Android head unit</h2>
+<h3 id="what-it-probably-is">What it probably is</h3>
+<p>"4-core, 4+64 GB, Android 15, entry-level" fits the cheapest class of
+Chinese head units (budget quad-core such as AC8227L/MTK, Allwinner or
+Rockchip). The "Android 15" label is often an older Android underneath.
+That explains partial settings, broken voice and fixed mic routing.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Install <strong>CPU-Z</strong>: note
+real SoC, Android version and RAM</label></li>
+<li><label><input type="checkbox" />Note <strong>MCU version</strong>
+(Settings → About)</label></li>
+</ul>
+<h3 id="findings-so-far">Findings so far</h3>
+<ul>
+<li><p><strong>Model:</strong> K2401P (Settings → About car device).
+Storage 64 GB.</p></li>
+<li><p><strong>CPU-Z results (confirmed):</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CPU</td>
+<td>4× ARM Cortex-A53 @ 1.8 GHz</td>
+<td>Entry-level quad-core</td>
+</tr>
+<tr class="even">
+<td>GPU</td>
+<td>PowerVR Rogue GE8300</td>
+<td>Budget GPU. Consistent with a MediaTek MT8766-class (or Allwinner
+A133-class) chip; <code>getprop ro.board.platform</code> will name
+it</td>
+</tr>
+<tr class="odd">
+<td>Android version shown</td>
+<td>15</td>
+<td><strong>Fake label</strong></td>
+</tr>
+<tr class="even">
+<td>API level</td>
+<td><strong>29</strong></td>
+<td><strong>Real version: Android 10</strong></td>
+</tr>
+<tr class="odd">
+<td>Security patch</td>
+<td>2021-01-05</td>
+<td>Old; avoid sensitive logins (banking etc.) on this unit</td>
+</tr>
+<tr class="even">
+<td>Build</td>
+<td>K2401_NWD_S212802.20251217</td>
+<td>Firmware built Dec 2025</td>
+</tr>
+<tr class="odd">
+<td>Kernel</td>
+<td>4.9.170, armv8l</td>
+<td><strong>32-bit Android</strong> on 64-bit cores</td>
+</tr>
+<tr class="even">
+<td>Root</td>
+<td>No</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Google Play Services</td>
+<td>26.32.34</td>
+<td>Up to date, Play Store works</td>
+</tr>
+<tr class="even">
+<td>Uptime</td>
+<td>12 days</td>
+<td>Unit sleeps rather than powering off with the ignition</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>What this means:</strong></p>
+<ul>
+<li>Choose <strong>32-bit (armeabi-v7a / arm)</strong> APK versions when
+sideloading (e.g. SmartTube's armeabi-v7a build). A few newer apps are
+64-bit only and won't install.</li>
+<li>Fine for maps, music, VictronConnect, a light Home Assistant
+dashboard, and SmartTube at <strong>720p/1080p</strong> (set codec to
+AVC/VP9; no AV1).</li>
+<li>No community ROMs for this hardware: <strong>don't flash</strong>.
+Debloat with ADB <code>pm disable-user</code> instead (same as the Fire
+Sticks).</li>
+<li>Because it sleeps instead of powering off, check its standby draw on
+whichever battery feeds it.</li>
+</ul></li>
+<li><p><strong>USB updater</strong> (runs automatically when a USB stick
+is plugged in), translated:</p>
+<table>
+<thead>
+<tr class="header">
+<th>On screen</th>
+<th>Meaning</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MCU升级状态</td>
+<td>MCU upgrade</td>
+<td>No upgrade file found</td>
+</tr>
+<tr class="even">
+<td>拷贝固件</td>
+<td>Copy firmware</td>
+<td>No upgrade file found</td>
+</tr>
+<tr class="odd">
+<td>工厂设置</td>
+<td>Factory settings (import config)</td>
+<td>No factory config found</td>
+</tr>
+<tr class="even">
+<td>拷贝地图</td>
+<td>Copy map data</td>
+<td>No map data found</td>
+</tr>
+<tr class="odd">
+<td>清除文件</td>
+<td>Delete files</td>
+<td>No delete config found</td>
+</tr>
+<tr class="even">
+<td>APP版本</td>
+<td>Updater version</td>
+<td>V3.7.6</td>
+</tr>
+<tr class="odd">
+<td>所有操作已完成，设备可拔出!</td>
+<td>All done, USB can be removed</td>
+<td>Nothing was changed</td>
+</tr>
+</tbody>
+</table>
+<p>The updater looks for specific files on the stick (MCU update,
+firmware, a factory config file, maps). <strong>Only use files supplied
+by the seller for the K2401P.</strong> A factory config file from the
+seller is a safe way to change hidden settings such as microphone
+routing.</p></li>
+</ul>
+<h3 id="find-the-real-chip-with-adb-same-method-as-the-fire-sticks">Find
+the real chip with ADB (same method as the Fire Sticks)</h3>
+<ol type="1">
+<li>Settings → About car device → tap <strong>Build number</strong> 7
+times → Developer options.</li>
+<li>Turn on <strong>USB debugging</strong> / <strong>ADB over
+network</strong> (if offered).</li>
+<li>From a laptop on the same Wi-Fi:
+<pre class="bash"><code>adb connect &lt;head-unit-ip&gt;:5555
+adb shell getprop ro.board.platform      # chip family
+adb shell getprop ro.build.version.release  # real Android version
+adb shell getprop | grep -i -E &quot;mcu|hardware|product&quot;</code></pre></li>
+</ol>
+<h3 id="ask-the-seller-for">Ask the seller for</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />Factory settings
+password</label></li>
+<li><label><input type="checkbox" />A factory config file that sets the
+<strong>external microphone</strong></label></li>
+<li><label><input type="checkbox" />The correct firmware for the K2401P
+(only if a fix is needed)</label></li>
+</ul>
+<h3 id="dont-flash-firmware">Don't flash firmware</h3>
+<p>Community ROMs and mods (XDA) are for <strong>FYT / UIS7862</strong>
+8-core units, not these. Wrong firmware is the most common way to brick
+a unit. Treat this one as a <strong>screen for native Android apps and
+the camper dashboard</strong>. 💡 If you ever want a moddable unit, an
+8-core UIS7862 (FYT) is the step up.</p>
+<h3 id="carplay-is-too-restrictive--use-native-apps-instead">CarPlay is
+too restrictive → use native apps instead</h3>
+<p>CarPlay only allows Apple-approved driving apps (no YouTube, browser,
+Home Assistant…). The head unit runs Android, so install apps on it
+directly and connect it to the <strong>5G hub's Wi-Fi</strong> (or a
+phone hotspot when the hub is off).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Need</th>
+<th>App on head unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YouTube</td>
+<td><strong>SmartTube</strong> (Shorts hidden, no ads, SponsorBlock) –
+see Fire TV guide</td>
+</tr>
+<tr class="even">
+<td>Camper dashboard</td>
+<td><strong>Home Assistant</strong> app or browser</td>
+</tr>
+<tr class="odd">
+<td>Victron</td>
+<td><strong>VictronConnect</strong>, or the HA dashboard</td>
+</tr>
+<tr class="even">
+<td>Heater</td>
+<td>HA (via ESP32), or Truma app if supported</td>
+</tr>
+<tr class="odd">
+<td>Navigation</td>
+<td>Google Maps, Waze, <strong>OsmAnd / Organic Maps</strong>
+(offline)</td>
+</tr>
+<tr class="even">
+<td>Offline films</td>
+<td><strong>Jellyfin</strong> or <strong>VLC</strong> (USB stick or
+Pi)</td>
+</tr>
+<tr class="odd">
+<td>Music</td>
+<td>Spotify, YouTube Music, etc.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fixes-without-flashing">Fixes without flashing</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Full Android
+Settings:</strong> install <strong>Activity Launcher</strong> → find
+<code>com.android.settings</code></label></li>
+<li><label><input type="checkbox" /><strong>Factory settings</strong>
+(often Car settings → Factory, behind a code; try <code>8888</code>,
+<code>1234</code>, <code>3368</code>, <code>1617</code>,
+<code>0000</code>): look for <strong>MIC internal/external</strong> and
+mic gain</label></li>
+<li><label><input type="checkbox" /><strong>Voice:</strong> unit's mic
+is often wired to the Bluetooth phone module only, so Android apps can't
+use it. Try:</label>
+<ul>
+<li>Pair the iPhone as a plain Bluetooth phone; long-press the voice
+button (unit or steering wheel) to trigger <strong>Siri</strong> over
+hands-free</li>
+<li>A <strong>USB microphone</strong> for Android apps that need voice
+input</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>iPhone screen:</strong>
+check the CarPlay app (ZLink / AutoKit) for an <strong>AirPlay /
+Mirror</strong> mode – shows the full iPhone screen without CarPlay's
+restrictions (usually no touch control, some lag)</label></li>
+<li><label><input type="checkbox" />Optional cleaner home screen:
+<strong>AGAMA Car Launcher</strong> or <strong>Car Launcher Pro</strong>
+(check it works with the unit's custom interface)</label></li>
+<li><label><input type="checkbox" />Give the unit a fixed IP on the
+hub</label></li>
+</ul>
+<h3 id="notes-1">Notes</h3>
+<ul>
+<li>Weak Bluetooth range doesn't matter for Victron/Truma – the ESP32
+relays over Wi-Fi.</li>
+<li>Set SmartTube quality to <strong>720p/1080p</strong> to save mobile
+data.</li>
+<li><strong>UK law:</strong> no video while driving. SmartTube when
+parked only.</li>
+</ul>
+<hr />
+<h2 id="9-entertainment">9. Entertainment</h2>
+<ul>
+<li><strong>Fire Stick on the camper TV:</strong> SmartTube with Shorts
+hidden, SponsorBlock on (see <a href="fire-tv-stick-guide.md">Fire TV
+guide</a>).
+<ul>
+<li>4K TV → 4K Max (AV1). HD TV → any Fire OS stick (set codec VP9/AVC
+on older ones).</li>
+<li>Powered from 5V USB – use a quality 12V USB socket.</li>
+</ul></li>
+<li><strong>Save data:</strong> cap SmartTube at 720p/1080p.</li>
+<li><strong>No signal:</strong> films on a USB drive or the Pi via
+<strong>Jellyfin</strong> (or a network share), played on the Fire Stick
+(Jellyfin/Kodi) or head unit.</li>
+<li><strong>Home Assistant on the TV:</strong> browser or an HA TV app
+on the Fire Stick.</li>
+<li><strong>AirPlay:</strong> old Apple TV as a receiver for iPhones
+(section 10).</li>
+</ul>
+<hr />
+<h2 id="10-old-apple-tv">10. Old Apple TV</h2>
+<p>Check model number on the underside:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Year</th>
+<th>What it can still do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A1218</strong> (silver, hard drive)</td>
+<td>2007</td>
+<td>Small PC inside; can run Linux/Kodi, but slow and power-hungry. Not
+worth it.</td>
+</tr>
+<tr class="even">
+<td><strong>A1378</strong> (small black box), 2nd gen</td>
+<td>2010</td>
+<td>Apps mostly dead. Works as an <strong>AirPlay receiver</strong> (up
+to 720p). Older firmware can be jailbroken for an old Kodi – hobby
+project.</td>
+</tr>
+<tr class="odd">
+<td><strong>A1427 / A1469</strong>, 3rd gen</td>
+<td>2012–13</td>
+<td>AirPlay receiver, 1080p, very limited apps.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict:</strong> AirPlay target for iPhones, otherwise use a
+spare Fire Stick. Needs 230V (inverter) – another reason to prefer a
+USB-powered Fire Stick.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Model number: ________</label></li>
+</ul>
+<hr />
+<h2 id="11-power-budget--wiring">11. Power budget &amp; wiring</h2>
+<h3 id="estimated-draw-fill-in-real-figures">Estimated draw (fill in
+real figures)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th>Approx. power</th>
+<th>Hours/day</th>
+<th>Ah/day @12V</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5G hub</td>
+<td>8–15 W</td>
+<td>24</td>
+<td>15–30</td>
+</tr>
+<tr class="even">
+<td>Raspberry Pi 4</td>
+<td>3–6 W</td>
+<td>24</td>
+<td>6–12</td>
+</tr>
+<tr class="odd">
+<td>ESP32</td>
+<td>&lt;1 W</td>
+<td>24</td>
+<td>~1–2</td>
+</tr>
+<tr class="even">
+<td>Head unit (in use)</td>
+<td>10–20 W</td>
+<td>?</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>TV (12V)</td>
+<td>15–40 W</td>
+<td>?</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Fire Stick</td>
+<td>3–5 W</td>
+<td>?</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="wiring-notes">Wiring notes</h3>
+<ul>
+<li>Fuse every feed at the distribution point; size cable for the
+current and run length.</li>
+<li>Use a <strong>regulated 12V DC-DC converter</strong> for anything
+sensitive to voltage swing (hub, possibly TV).</li>
+<li>Use a good-quality <strong>5V USB-C supply</strong> for the Pi
+(undervoltage causes crashes and SD card corruption).</li>
+<li>💡 A <strong>12V relay</strong> (switched by an ESP32 or a Victron
+device's relay/load output) lets Home Assistant turn the hub/TV off at
+low battery.</li>
+<li>Consider a <strong>separate always-on circuit</strong> for hub + Pi
++ ESP32 so they survive when the main 12V is switched off.</li>
+</ul>
+<hr />
+<h2 id="12-shopping-list">12. Shopping list</h2>
+<p>Prices approximate. Only buy after the checks above.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Purpose</th>
+<th>Approx. cost</th>
+<th>Needed?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ESP32 dev board (e.g. ESP32-WROOM / ESP32-S3)</td>
+<td>Victron BLE + Truma</td>
+<td>£5–10</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>LIN transceiver module (e.g. TJA1020-based) + RJ12 lead</td>
+<td>Truma CP plus LIN bus</td>
+<td>£5–10</td>
+<td>If CP plus</td>
+</tr>
+<tr class="odd">
+<td>12V→5V buck converter</td>
+<td>Power the ESP32</td>
+<td>£3–5</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>Raspberry Pi 4/5 + case + SSD or good SD card</td>
+<td>Home Assistant</td>
+<td>£60–100</td>
+<td>If not owned</td>
+</tr>
+<tr class="odd">
+<td>Quality 12V→5V USB-C supply for Pi</td>
+<td>Stable Pi power</td>
+<td>£10–15</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>12V regulated DC-DC converter</td>
+<td>Hub (and TV if needed)</td>
+<td>£10–20</td>
+<td>If hub needs it</td>
+</tr>
+<tr class="odd">
+<td>USB microphone</td>
+<td>Voice for Android apps on head unit</td>
+<td>£10</td>
+<td>Optional</td>
+</tr>
+<tr class="even">
+<td>VE.Direct USB cables</td>
+<td>Option C only</td>
+<td>£15–30 each</td>
+<td>Optional</td>
+</tr>
+<tr class="odd">
+<td>GL.iNet travel router</td>
+<td>Better network features</td>
+<td>£30–80</td>
+<td>Optional</td>
+</tr>
+<tr class="even">
+<td>12V relay module</td>
+<td>Auto-off at low battery</td>
+<td>£5</td>
+<td>Optional</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-build-order">13. Build order</h2>
+<ol type="1">
+<li><strong>Network</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />Identify hub, sort 12V power,
+disable splash screen if possible</label></li>
+<li><label><input type="checkbox" />Set fixed IPs for key
+devices</label></li>
+</ul></li>
+<li><strong>Head unit</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />CPU-Z, Activity Launcher, factory
+settings (mic)</label></li>
+<li><label><input type="checkbox" />Connect to hub Wi-Fi; install
+SmartTube, maps, VictronConnect</label></li>
+</ul></li>
+<li><strong>Entertainment</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />Set up a spare Fire Stick for the
+camper TV (Fire TV guide)</label></li>
+</ul></li>
+<li><strong>Home Assistant</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />Pi with Home Assistant OS; Tailscale
+add-on; phone app</label></li>
+</ul></li>
+<li><strong>Victron</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />ESP32 with Victron BLE (keys from
+VictronConnect) → ESPHome → HA</label></li>
+</ul></li>
+<li><strong>Truma</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />Identify panel; if CP plus, ESP32 +
+LIN → ESPHome <code>truma_inetbox</code> → HA</label></li>
+</ul></li>
+<li><strong>Dashboard &amp; automations</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />Light dashboard for head unit; phone
+dashboard; low-battery and frost automations</label></li>
+</ul></li>
+<li><strong>Power tidy-up</strong>
+<ul class="task-list">
+<li><label><input type="checkbox" />Measure real draw, fill in section
+11, add relay auto-off if needed</label></li>
+</ul></li>
+</ol>
+<hr />
+<h2 id="14-open-questions">14. Open questions</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />5G hub model / chipset, 12V range,
+LAN port, SIM lock</label></li>
+<li><label><input type="checkbox" />Truma panel type (CP classic / CP
+plus / iNet X)</label></li>
+<li><label><input type="checkbox" />Victron device list and
+ports</label></li>
+<li><label><input type="checkbox" />Head unit real SoC, Android version,
+MCU version</label></li>
+<li><label><input type="checkbox" />Apple TV model number</label></li>
+<li><label><input type="checkbox" />Camper TV: size, 12V or 230V, 4K or
+HD</label></li>
+<li><label><input type="checkbox" />Is there a Raspberry Pi already, or
+buy one?</label></li>
+<li><label><input type="checkbox" />iPhone or Android phone(s) in use?
+(affects mirroring/voice options)</label></li>
+</ul>
+</body>
+</html>

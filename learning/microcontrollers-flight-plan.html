@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Microcontrollers on a flight – a structured learning plan</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1d2330; --muted:#5b6475; --accent:#1f6f8b; --soft:#eef5f8; --line:#d5dde5; --warn:#8a5a00; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: var(--accent); }
+  h2 { font-size: 14.5pt; margin: 18pt 0 6pt; color: var(--accent); border-bottom: 1.5pt solid var(--accent); padding-bottom: 2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 4pt 0 6pt; }
+  ul, ol { margin: 3pt 0 7pt; padding-left: 16pt; }
+  li { margin: 1.5pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 9pt; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid var(--line); padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f3f5f8; padding: 0 2pt; border-radius: 2pt; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; line-height: 1.38; background: #f3f5f8; border: 0.6pt solid var(--line); border-radius: 3pt; padding: 6pt 8pt; margin: 5pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+  .sub { color: var(--muted); font-size: 11pt; margin-bottom: 10pt; }
+  .meta { display: flex; gap: 8pt; flex-wrap: wrap; margin: 8pt 0 4pt; }
+  .meta span { background: var(--soft); border-radius: 10pt; padding: 2pt 9pt; font-size: 9pt; }
+  .box { border-left: 3pt solid var(--accent); background: var(--soft); padding: 5pt 9pt; margin: 7pt 0; break-inside: avoid; }
+  .warn { border-left-color: #c98a00; background: var(--warnbg); }
+  .ex { border: 0.8pt dashed var(--accent); border-radius: 3pt; padding: 5pt 9pt; margin: 7pt 0; break-inside: avoid; }
+  .ex b.t { color: var(--accent); }
+  .block { break-before: page; }
+  .tag { display:inline-block; font-size: 8.5pt; color:#fff; background: var(--accent); border-radius: 8pt; padding: 0 7pt; margin-left: 6pt; vertical-align: 2pt; }
+  .check li { list-style: none; margin-left: -12pt; }
+  .check li::before { content: "☐  "; }
+  .small { font-size: 8.8pt; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+</style>
+</head>
+<body>
+
+<h1>Microcontrollers on a flight</h1>
+<div class="sub">A structured, offline learning plan for ESP32, Arduino and friends, ending with a paper design for the van.</div>
+<div class="meta">
+  <span>About 7 hours of study, plus breaks</span>
+  <span>No hardware or internet needed</span>
+  <span>Pen and paper</span>
+  <span>Answers at the back</span>
+</div>
+
+<div class="box">
+<b>How to use this.</b> Work through the blocks in order. Each block has a <b>goal</b>, a short <b>lesson</b> and
+<b>exercises</b> to do on paper. Take a break between blocks: walk, eat, sleep. By landing you should be able to read a
+dev-board pinout, wire sensors safely on paper, choose the right bus, read Arduino and ESPHome code, and have a first
+design for the van's ESP32 node (see <i>camper-integration.md</i>).
+</div>
+
+<h2>Flight schedule</h2>
+<table>
+<tr><th>#</th><th>Block</th><th>Time</th><th>You'll be able to…</th></tr>
+<tr><td>0</td><td>Before you fly</td><td>at home</td><td>Have the right things downloaded</td></tr>
+<tr><td>1</td><td>The landscape: boards and chips</td><td>30 min</td><td>Choose between Arduino, ESP32, Pico and Raspberry Pi</td></tr>
+<tr><td>2</td><td>Electricity essentials</td><td>60 min</td><td>Work out resistors, dividers and current limits</td></tr>
+<tr><td>3</td><td>Digital and analog I/O</td><td>45 min</td><td>Use GPIO, pull-ups, PWM and ADC correctly</td></tr>
+<tr><td>4</td><td>Talking to things: buses and radios</td><td>60 min</td><td>Choose UART, I²C, SPI, 1-Wire, LIN/CAN, BLE or Wi-Fi</td></tr>
+<tr><td>5</td><td>The programming model</td><td>60 min</td><td>Read and write Arduino-style code without blocking</td></tr>
+<tr><td>6</td><td>ESPHome and Home Assistant</td><td>45 min</td><td>Describe a device in YAML instead of C++</td></tr>
+<tr><td>7</td><td>Power for real installations</td><td>45 min</td><td>Power boards safely from a 12V van system</td></tr>
+<tr><td>8</td><td>Capstone: design the van node</td><td>60 min</td><td>Produce a wiring plan, pin map and parts list</td></tr>
+<tr><td>9</td><td>Review and answers</td><td>30 min</td><td>Check your work and list next steps</td></tr>
+</table>
+
+<h2>Block 0 · Before you fly <span class="tag">at home</span></h2>
+<p>Everything in this PDF works offline. If you're bringing a laptop and want to try things on the plane, set these up while you're still online:</p>
+<ul class="check">
+  <li>Save this PDF to your phone (Files or Google Drive, marked <i>Available offline</i>).</li>
+  <li>Optional: install <b>Arduino IDE 2</b> and, inside it, the <b>esp32 by Espressif</b> board package. The package download needs internet.</li>
+  <li>Optional: install <b>ESPHome</b> (<code>pip install esphome</code>) and run <code>esphome version</code> once.</li>
+  <li>Optional: save a <b>pinout image</b> of the ESP32 board you plan to buy (for example an "ESP32 DevKitC" or "ESP32-S3 DevKitC") and the datasheet of one sensor (for example the BME280 or DS18B20).</li>
+  <li>Bring a pen and a few sheets of paper. Blocks 2 and 8 involve drawing.</li>
+</ul>
+
+<!-- BLOCK 1 -->
+<h2 class="block">Block 1 · The landscape: boards and chips <span class="tag">30 min</span></h2>
+<p><b>Goal:</b> understand the difference between a <i>microcontroller</i> and a <i>single-board computer</i>, and know the main families.</p>
+
+<h3>Microcontroller vs single-board computer</h3>
+<div class="two">
+<div class="box"><b>Microcontroller (MCU)</b>: Arduino, ESP32, Pico.<br>
+Runs <b>one program</b>, with no operating system. Starts in milliseconds, uses milliwatts, and talks directly to pins
+and sensors. Timing is precise and predictable. You can pull the power at any time without risk of corruption.</div>
+<div class="box"><b>Single-board computer (SBC)</b>: Raspberry Pi, or your Toshiba laptop.<br>
+Runs <b>Linux</b> with many programs at once. Has more storage, networking and a screen. Takes tens of seconds to boot
+and uses watts. Good for Home Assistant, databases and dashboards.</div>
+</div>
+<p><b>Rule of thumb:</b> use the MCU to <i>touch the physical world</i> (sensors, relays, buses), and the SBC to <i>think and
+display</i>. Your van plan follows exactly this split: ESP32 at the battery and heater, Home Assistant on a Pi or the laptop.</p>
+
+<h3>The main families</h3>
+<table>
+<tr><th>Board / chip</th><th>CPU</th><th>RAM</th><th>Radio</th><th>Logic</th><th>Good for</th></tr>
+<tr><td><b>Arduino Uno R3</b> (ATmega328P)</td><td>8-bit, 16 MHz</td><td>2 KB</td><td>none</td><td>5V</td><td>Learning, simple 5V gadgets. Very forgiving.</td></tr>
+<tr><td><b>Arduino Nano</b></td><td>same chip, small</td><td>2 KB</td><td>none</td><td>5V</td><td>Breadboard projects</td></tr>
+<tr><td><b>ESP8266</b> (NodeMCU, Wemos D1 mini)</td><td>32-bit, 80/160 MHz</td><td>~80 KB</td><td>Wi-Fi</td><td>3.3V</td><td>Cheap Wi-Fi sensors. Only 1 analog input.</td></tr>
+<tr><td><b>ESP32</b> (classic, DevKitC)</td><td>2 cores, 240 MHz</td><td>520 KB</td><td>Wi-Fi + Bluetooth</td><td>3.3V</td><td><b>Default choice</b> for connected projects, ESPHome, BLE reading</td></tr>
+<tr><td><b>ESP32-S3</b></td><td>2 cores, 240 MHz</td><td>512 KB (+PSRAM)</td><td>Wi-Fi + BLE 5</td><td>3.3V</td><td>Native USB, cameras, more pins</td></tr>
+<tr><td><b>ESP32-C3 / C6</b></td><td>1 RISC-V core, 160 MHz</td><td>400 KB</td><td>Wi-Fi + BLE 5 (C6 adds Thread/Zigbee)</td><td>3.3V</td><td>Small, cheap, low-power nodes</td></tr>
+<tr><td><b>Raspberry Pi Pico / Pico W</b> (RP2040)</td><td>2 cores, 133 MHz</td><td>264 KB</td><td>Pico W: Wi-Fi</td><td>3.3V</td><td>MicroPython, precise timing (PIO)</td></tr>
+<tr><td><b>Raspberry Pi 4/5, Zero 2 W</b></td><td>Linux SBC</td><td>0.5–8 GB</td><td>Wi-Fi + BT</td><td>3.3V</td><td>Home Assistant, media, dashboards</td></tr>
+</table>
+
+<div class="box warn"><b>Most important fact in this block:</b> ESP32, ESP8266 and Pico pins are <b>3.3V and not 5V tolerant</b>.
+Putting 5V on a GPIO pin can damage the chip. Classic Arduinos are 5V. Mixing them needs a <i>level shifter</i> or a divider (Block 2).</div>
+
+<h3>Languages</h3>
+<ul>
+  <li><b>Arduino C++</b>: works on almost all of the boards above; the biggest library ecosystem.</li>
+  <li><b>ESPHome (YAML)</b>: describes an ESP device in configuration rather than code, and plugs straight into Home Assistant. <b>Best fit for the van.</b></li>
+  <li><b>MicroPython</b>: Python on the MCU (ESP32, Pico). Great for experimenting; slower, uses more memory.</li>
+  <li><b>ESP-IDF</b>: Espressif's professional C framework. Powerful; later, if ever.</li>
+</ul>
+
+<div class="ex"><b class="t">Exercises 1</b>
+<ol>
+<li>You want a sensor that reports cabin temperature to Home Assistant over Wi-Fi. Which board family, and why?</li>
+<li>Why is a Raspberry Pi a poor choice to sit next to the battery reading a shunt 24/7, compared with an ESP32? Give two reasons.</li>
+<li>An Arduino Uno outputs 5V on a pin, and you connect it to an ESP32 input. What's the problem?</li>
+</ol></div>
+
+<!-- BLOCK 2 -->
+<h2 class="block">Block 2 · Electricity essentials <span class="tag">60 min</span></h2>
+<p><b>Goal:</b> be able to calculate a resistor, a voltage divider and a current budget, without guessing.</p>
+
+<h3>The four quantities</h3>
+<table>
+<tr><th>Quantity</th><th>Symbol / unit</th><th>Water analogy</th></tr>
+<tr><td>Voltage</td><td>V, volts</td><td>Pressure</td></tr>
+<tr><td>Current</td><td>I, amps (mA = 1/1000 A)</td><td>Flow</td></tr>
+<tr><td>Resistance</td><td>R, ohms (Ω, kΩ)</td><td>Narrowness of the pipe</td></tr>
+<tr><td>Power</td><td>P, watts</td><td>Work done</td></tr>
+</table>
+<pre>Ohm's law:   V = I × R      I = V / R      R = V / I
+Power:       P = V × I      (also P = I² × R)
+Energy:      Wh = W × hours      Ah = A × hours      (Wh ≈ Ah × 12 for a 12V battery)</pre>
+
+<h3>Worked example: an LED resistor</h3>
+<p>An LED needs about 2V across it (red) and is happy at about 10 mA. Supply: 3.3V GPIO.</p>
+<pre>Voltage left over for the resistor:  3.3 − 2.0 = 1.3 V
+R = V / I = 1.3 / 0.010 = 130 Ω   → use the next standard value up: 150 Ω
+Check the current: 1.3 / 150 = 8.7 mA   ✔ (well under the pin's limit)</pre>
+
+<h3>The voltage divider: how an ESP32 "sees" 12V</h3>
+<p>Two resistors in series split a voltage in proportion to their values:</p>
+<pre>        Vin ──[ R1 ]──┬──[ R2 ]── GND
+                      │
+                     Vout   = Vin × R2 / (R1 + R2)</pre>
+<p>The ESP32's ADC reads up to about 3.1V (with the widest attenuation setting). A van battery can reach about 14.8V while charging, and you should allow for spikes up to 15V or more.</p>
+<pre>Choose R1 = 100 kΩ, R2 = 22 kΩ:
+Vout at 15 V = 15 × 22 / 122 = 2.70 V   ✔ under 3.1 V, with headroom
+Current drawn = 15 / 122 000 = 0.12 mA  ✔ negligible battery drain
+To get the battery voltage back in software:  Vbat = Vout × 122 / 22 = Vout × 5.545</pre>
+<div class="box">Use high values (tens to hundreds of kΩ) so the divider doesn't drain the battery. Add a small capacitor
+(100 nF) from Vout to GND to smooth noise. In a real van, a <b>Victron SmartShunt read over BLE</b> is far more accurate than a
+divider; the divider is a good learning project and backup.</div>
+
+<h3>Current limits: the numbers that save boards</h3>
+<table>
+<tr><th>Thing</th><th>Typical safe limit</th></tr>
+<tr><td>ESP32 GPIO pin, sourcing or sinking</td><td>≤ 12–20 mA recommended (absolute max about 40 mA)</td></tr>
+<tr><td>Arduino Uno GPIO pin</td><td>≤ 20 mA recommended (40 mA absolute)</td></tr>
+<tr><td>ESP32 3.3V regulator on a dev board</td><td>about 500–800 mA total, shared with the ESP32 itself (Wi-Fi peaks at about 300+ mA)</td></tr>
+<tr><td>A relay coil, motor, LED strip</td><td><b>Never</b> directly from a pin. Use a transistor/MOSFET or a relay module.</td></tr>
+</table>
+<p><b>Pins are signals, not power supplies.</b> Anything hungry gets its own supply, and the pin only <i>switches</i> it via a transistor or relay module.</p>
+
+<h3>Ground is shared</h3>
+<p>All parts that exchange signals must share a common <b>GND</b>. A sensor powered from a separate supply with no shared ground produces garbage or nothing at all. This is the most common beginner wiring fault.</p>
+
+<div class="ex"><b class="t">Exercises 2</b>
+<ol>
+<li>Green LED (Vf ≈ 2.2V) on a 5V Arduino pin at 15 mA. Which resistor? Round to a standard value: 100, 120, 150, 180, 220, 270, 330 Ω.</li>
+<li>Using R1 = 100 kΩ and R2 = 22 kΩ, what does the ESP32 read when the battery is at 12.6V? And at 11.8V?</li>
+<li>A 12V fridge draws 4A for 8 hours a day in total. How many Ah per day? How many Wh?</li>
+<li>Why can't you connect a 12V relay coil straight to an ESP32 pin? Give two reasons.</li>
+</ol></div>
+
+<!-- BLOCK 3 -->
+<h2 class="block">Block 3 · Digital and analog I/O <span class="tag">45 min</span></h2>
+<p><b>Goal:</b> know what a pin can do and how to use it safely.</p>
+
+<h3>Digital in and out</h3>
+<ul>
+  <li><b>Output HIGH/LOW:</b> the pin is 3.3V or 0V. It drives an LED, a transistor or a relay-module input.</li>
+  <li><b>Input:</b> the pin reads HIGH or LOW. A <b>floating</b> input (connected to nothing) reads random values.</li>
+  <li><b>Pull-up / pull-down resistor:</b> holds an input at a known level. A button from pin to GND plus a pull-up reads HIGH normally and LOW when pressed. ESP32 and Arduino have <b>internal pull-ups</b> (<code>INPUT_PULLUP</code>).</li>
+  <li><b>Debounce:</b> mechanical switches "bounce" for a few ms. Ignore changes for about 20–50 ms in software.</li>
+</ul>
+
+<h3>PWM: fake analog output</h3>
+<p>Switch a pin on and off quickly. The <b>duty cycle</b> (percentage of time on) sets the average power: a 25% duty cycle dims an LED to about a quarter.
+PWM controls LED brightness, fan speed (with a MOSFET) and servo positions (servos use a 50 Hz pulse of 1–2 ms).</p>
+
+<h3>ADC: analog input</h3>
+<ul>
+  <li>Converts a voltage to a number. ESP32: 12-bit (0–4095). Arduino Uno: 10-bit (0–1023) over 0–5V.</li>
+  <li>The ESP32 ADC is <b>noisy and not perfectly linear</b>. Average many readings, and calibrate against a multimeter.</li>
+  <li><b>ESP32 trap:</b> the <b>ADC2</b> pins don't work while Wi-Fi is on. Use <b>ADC1 pins: GPIO 32–39</b> on the classic ESP32.</li>
+  <li>GPIO 34–39 on the classic ESP32 are <b>input-only</b> and have no internal pull-ups. They're perfect for ADC.</li>
+</ul>
+
+<h3>Classic ESP32 pins to avoid or treat with care</h3>
+<table>
+<tr><th>Pins</th><th>Why</th></tr>
+<tr><td>GPIO 6–11</td><td>Connected to the flash chip. <b>Never use.</b></td></tr>
+<tr><td>GPIO 0, 2, 12, 15</td><td>"Strapping" pins that affect boot mode. Avoid for inputs that might be held HIGH/LOW at power-up.</td></tr>
+<tr><td>GPIO 1, 3</td><td>USB serial (TX/RX), used for flashing and logs</td></tr>
+<tr><td>GPIO 34–39</td><td>Input only, no pull-ups. Good for ADC.</td></tr>
+<tr><td>Safe general-purpose</td><td>4, 5, 13, 14, 16–19, 21–23, 25–27, 32, 33</td></tr>
+</table>
+<p class="small">Pin rules differ on ESP32-S3/C3/C6 boards. Always check the specific board's pinout.</p>
+
+<div class="ex"><b class="t">Exercises 3</b>
+<ol>
+<li>You wire a door switch from GPIO 14 to GND. What pin mode do you need, and what does the code read when the door is open (switch open)?</li>
+<li>You want to read the battery divider from Block 2 while Wi-Fi is on. Pick a pin and justify it.</li>
+<li>A fan runs at full speed on 12V. You want 40% speed using PWM. What duty cycle, and what part sits between the ESP32 and the fan?</li>
+</ol></div>
+
+<!-- BLOCK 4 -->
+<h2 class="block">Block 4 · Talking to things: buses and radios <span class="tag">60 min</span></h2>
+<p><b>Goal:</b> choose the right way for a microcontroller to talk to a sensor, a device or the network.</p>
+
+<table>
+<tr><th>Bus</th><th>Wires</th><th>Distance</th><th>Typical use</th><th>Key facts</th></tr>
+<tr><td><b>UART</b> (serial)</td><td>TX, RX, GND</td><td>~1–15 m</td><td>GPS, Victron VE.Direct, debug logs</td><td>Point-to-point. TX goes to the other side's <b>RX</b>. Both ends must agree on baud rate (for example 19200 for VE.Direct).</td></tr>
+<tr><td><b>I²C</b></td><td>SDA, SCL (+V, GND)</td><td>&lt; 1 m</td><td>BME280, SHT31, OLED displays, ADS1115 ADC</td><td>Many devices on two wires, each with an <b>address</b> (BME280 = 0x76/0x77). Needs <b>pull-up resistors</b> (often already on the module).</td></tr>
+<tr><td><b>SPI</b></td><td>MOSI, MISO, SCK, CS</td><td>&lt; 30 cm</td><td>SD cards, TFT screens, fast ADCs</td><td>Fast. One extra CS (chip-select) wire per device.</td></tr>
+<tr><td><b>1-Wire</b></td><td>Data (+V, GND)</td><td>up to ~30 m</td><td>DS18B20 temperature probes</td><td>Many probes on one wire, each with a 64-bit ID. 4.7 kΩ pull-up.</td></tr>
+<tr><td><b>LIN</b></td><td>1 wire + GND (12V level)</td><td>~40 m</td><td><b>Truma CP plus</b>, car body electronics</td><td>Slow (19.2 kbit/s), 12V signals. Needs a <b>LIN transceiver</b> (for example TJA1020) between bus and ESP32.</td></tr>
+<tr><td><b>CAN</b></td><td>CAN-H, CAN-L</td><td>~40 m+</td><td>Vehicle data, Victron VE.Can</td><td>Robust and differential. Needs a CAN transceiver (for example SN65HVD230 for 3.3V).</td></tr>
+<tr><td><b>Bluetooth LE</b></td><td>radio</td><td>~5–15 m inside a van</td><td>Victron "Instant readout", phone apps</td><td>Victron broadcasts <b>encrypted</b> advertisements. You need each device's key from VictronConnect.</td></tr>
+<tr><td><b>Wi-Fi</b></td><td>radio</td><td>whole van</td><td>Home Assistant, OTA updates</td><td>Easy, but uses about 80–250 mA while active.</td></tr>
+</table>
+
+<div class="box"><b>Pattern to remember:</b> <i>external buses at 12V (LIN, CAN, RS-485) always need a transceiver chip.</i>
+Never connect a vehicle bus directly to a 3.3V pin.</div>
+
+<h3>Reading a datasheet in 5 minutes</h3>
+<ol>
+  <li><b>Supply voltage</b> range: does it run on 3.3V?</li>
+  <li><b>Interface:</b> I²C, SPI, UART or analog? Which address or protocol?</li>
+  <li><b>Absolute maximum ratings:</b> what kills it.</li>
+  <li><b>Current consumption:</b> matters for battery and van power.</li>
+  <li><b>Typical application circuit:</b> copy this. It shows the pull-ups and capacitors you need.</li>
+</ol>
+
+<div class="ex"><b class="t">Exercises 4</b>
+<ol>
+<li>You want cabin, fridge and outside temperatures, with probes up to 5 m apart. Which bus and which sensor?</li>
+<li>Two I²C modules both have address 0x76. What can you do? (Hint: there are three approaches.)</li>
+<li>Your SmartShunt and MPPT are 4 m from where the ESP32 would be. Which two ways can the ESP32 get their data? Give one advantage of each.</li>
+<li>Why does the Truma LIN interface need a separate chip, rather than a direct wire to the ESP32?</li>
+</ol></div>
+
+<!-- BLOCK 5 -->
+<h2 class="block">Block 5 · The programming model <span class="tag">60 min</span></h2>
+<p><b>Goal:</b> read and write Arduino-style code, and understand why <code>delay()</code> is a trap.</p>
+
+<h3>The shape of every Arduino program</h3>
+<pre>const int LED_PIN = 2;
+
+void setup() {            // runs once at power-up
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(115200);   // logs over USB
+}
+
+void loop() {             // runs forever, as fast as it can
+  digitalWrite(LED_PIN, HIGH);
+  delay(500);             // ✖ the whole chip does nothing for 500 ms
+  digitalWrite(LED_PIN, LOW);
+  delay(500);
+}</pre>
+
+<h3>Non-blocking timing with millis()</h3>
+<p>While <code>delay()</code> is running, nothing else happens: no button reads, no Wi-Fi handling. Real devices do several things at once by checking the time instead:</p>
+<pre>const int LED_PIN = 2;
+const int BUTTON_PIN = 14;
+unsigned long lastBlink = 0;
+bool ledOn = false;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);   // button to GND, reads LOW when pressed
+  Serial.begin(115200);
+}
+
+void loop() {
+  unsigned long now = millis();        // ms since boot
+
+  if (now - lastBlink >= 500) {        // every 500 ms…
+    lastBlink = now;
+    ledOn = !ledOn;
+    digitalWrite(LED_PIN, ledOn);
+  }
+
+  if (digitalRead(BUTTON_PIN) == LOW) {  // …while still checking the button
+    Serial.println("Button pressed");
+  }
+}</pre>
+<p class="small"><code>now - lastBlink</code> also works correctly when <code>millis()</code> wraps around after about 49 days, because unsigned subtraction handles the overflow.</p>
+
+<h3>Reading a sensor and printing it</h3>
+<pre>const int BAT_PIN = 34;                  // ADC1, input-only pin
+
+void loop() {
+  long sum = 0;
+  for (int i = 0; i &lt; 32; i++) sum += analogReadMilliVolts(BAT_PIN);  // average 32 readings
+  float vout = sum / 32.0 / 1000.0;       // volts at the pin
+  float vbat = vout * 122.0 / 22.0;       // undo the 100k/22k divider
+  Serial.printf("Battery: %.2f V\n", vbat);
+  delay(2000);                            // fine here: nothing else to do
+}</pre>
+
+<h3>Other concepts to recognise</h3>
+<ul>
+  <li><b>Libraries</b> (<code>#include &lt;Wire.h&gt;</code> for I²C, and sensor libraries) hide protocol details.</li>
+  <li><b>Interrupts:</b> a function that runs instantly when a pin changes, used for pulse counting (for example flow meters). Keep them tiny.</li>
+  <li><b>State machines:</b> <code>enum State { IDLE, HEATING, ERROR }</code> plus a <code>switch</code> statement. This is how you structure "modes" cleanly.</li>
+  <li><b>Watchdog:</b> automatically resets the chip if the code hangs. Essential for unattended van devices.</li>
+  <li><b>Deep sleep:</b> the ESP32 chip draws about 10 µA asleep, but a dev board draws more (1–10 mA) because of its regulator and USB chip.</li>
+</ul>
+
+<div class="ex"><b class="t">Exercises 5</b>
+<ol>
+<li>In the first program, a button press during <code>delay(500)</code> is often missed. Explain why in one sentence.</li>
+<li>Extend the <code>millis()</code> example so a second LED on GPIO 4 blinks every 1300 ms, independently of the first.</li>
+<li>Write pseudo-code: "if the battery is below 12.0V for 5 minutes in a row, switch GPIO 26 LOW (relay off); switch it back on above 12.6V." Why use two different thresholds?</li>
+</ol></div>
+
+<!-- BLOCK 6 -->
+<h2 class="block">Block 6 · ESPHome and Home Assistant <span class="tag">45 min</span></h2>
+<p><b>Goal:</b> understand how ESPHome turns a YAML description into firmware that Home Assistant discovers automatically.</p>
+
+<h3>How it works</h3>
+<ol>
+  <li>You write a <code>.yaml</code> file describing the board, Wi-Fi and components (sensors, switches).</li>
+  <li>ESPHome generates C++, compiles it and flashes the ESP32: by USB the first time, over Wi-Fi (OTA) afterwards.</li>
+  <li>The device appears in Home Assistant automatically, with each sensor as an entity.</li>
+  <li>Logic can live in Home Assistant (automations) <b>or on the device</b> (on-device automations keep working if Home Assistant is down, which is better for safety functions).</li>
+</ol>
+
+<h3>A first van node in ESPHome</h3>
+<pre>esphome:
+  name: van-node
+
+esp32:
+  board: esp32dev
+
+wifi:
+  ssid: !secret wifi_ssid           # stored in secrets.yaml, not here
+  password: !secret wifi_password
+
+api:                                 # connection to Home Assistant
+ota:
+  - platform: esphome
+logger:
+
+one_wire:
+  - platform: gpio
+    pin: GPIO4                       # DS18B20 probes, 4.7 kΩ pull-up to 3.3 V
+
+sensor:
+  - platform: dallas_temp
+    name: "Cabin temperature"
+    update_interval: 60s
+
+  - platform: adc
+    pin: GPIO34                      # 100k/22k divider from the battery
+    name: "Leisure battery voltage"
+    attenuation: 12db
+    update_interval: 10s
+    filters:
+      - multiply: 5.545              # (100 + 22) / 22
+      - sliding_window_moving_average:
+          window_size: 6
+
+switch:
+  - platform: gpio
+    pin: GPIO26                      # relay module input
+    name: "5G hub power"
+    restore_mode: RESTORE_DEFAULT_ON</pre>
+<p class="small">Component names change occasionally between ESPHome versions (for example <code>11db</code> became <code>12db</code>). If validation complains, check the ESPHome docs for your version.</p>
+
+<h3>Community components for the van</h3>
+<ul>
+  <li><b>Victron BLE:</b> an external ESPHome component reads the encrypted "Instant readout" broadcasts from a SmartShunt or MPPT. You paste in each device's MAC address and encryption key from VictronConnect.</li>
+  <li><b>Truma (<code>truma_inetbox</code>):</b> an external component that emulates Truma's iNet box over LIN, so Home Assistant can read and set heating and hot water. It needs a <b>CP plus</b> panel and a LIN transceiver.</li>
+</ul>
+
+<div class="ex"><b class="t">Exercises 6</b>
+<ol>
+<li>Add a second DS18B20 "Fridge temperature" to the YAML. What do you need to know about each probe to tell them apart?</li>
+<li>Where should "turn the hub off below 12.0V" run: in Home Assistant or on the ESP32? Argue both sides, then choose.</li>
+<li>Why is <code>!secret</code> used for the Wi-Fi password?</li>
+</ol></div>
+
+<!-- BLOCK 7 -->
+<h2 class="block">Block 7 · Power for real installations <span class="tag">45 min</span></h2>
+<p><b>Goal:</b> power microcontrollers reliably from a van's 12V system.</p>
+
+<h3>The 12V system is not 12V</h3>
+<table>
+<tr><th>Situation</th><th>Voltage</th></tr>
+<tr><td>Lithium battery, resting, full</td><td>about 13.3–13.6V</td></tr>
+<tr><td>Charging (solar, alternator, mains)</td><td>up to about 14.4–14.8V</td></tr>
+<tr><td>Engine cranking, or loads switching</td><td>dips, and spikes of 20V+ for milliseconds</td></tr>
+<tr><td>Nearly empty</td><td>about 12.0V (lithium) or 11.8V (lead-acid)</td></tr>
+</table>
+
+<h3>From 12V to 5V and 3.3V</h3>
+<ul>
+  <li><b>Buck converter (switch-mode):</b> steps 12V down to 5V efficiently (about 85–95%). <b>Use this.</b> Choose one rated for at least 24V input, to survive spikes.</li>
+  <li><b>Linear regulator</b> (7805, AMS1117): it burns off the difference as heat. From 12V to 5V at 0.3A, that's (12 − 5) × 0.3 = 2.1W wasted, and it gets hot. Avoid it for 12V→5V.</li>
+  <li>Dev boards take 5V on the <code>5V/VIN</code> pin (or USB) and make their own 3.3V. Don't feed 5V into the <code>3V3</code> pin.</li>
+  <li><b>Boost converter:</b> steps voltage <i>up</i>, for example 12V→19V for the laptop.</li>
+</ul>
+
+<h3>Protection checklist</h3>
+<ul class="check">
+  <li>Fuse every feed close to the source. Size the fuse to protect the <b>cable</b>.</li>
+  <li>Add reverse-polarity protection (a diode or the converter's built-in protection).</li>
+  <li>Use a TVS diode or a converter with surge protection for the cranking spikes.</li>
+  <li>Use a common GND between the converter, the ESP32 and any sensors or buses.</li>
+  <li>Use proper connectors (ferrules, crimped terminals). Breadboards and Dupont wires shake loose in a moving vehicle.</li>
+  <li>Use an enclosure with strain relief. Keep the ESP32 antenna away from metal.</li>
+</ul>
+
+<h3>Power budget</h3>
+<pre>ESP32 node with Wi-Fi always on:   ~0.5–1 W   →  ~1–2 Ah per day at 12 V
+Raspberry Pi 4 running HA:         ~3–6 W     →  ~6–12 Ah per day
+Toshiba laptop, idle, screen off:  ~10–15 W   →  ~20–30 Ah per day
+5G hub:                            ~8–15 W    →  ~15–30 Ah per day</pre>
+
+<div class="ex"><b class="t">Exercises 7</b>
+<ol>
+<li>Your buck converter is rated 7–20V input. Is that safe in the van? What would you choose instead?</li>
+<li>You have a 200 Ah lithium battery and want to keep 30% in reserve. With the hub, the Pi and an ESP32 always on (use the upper figures), how many days without charging?</li>
+<li>A 5V, 2A load from 12V through a 90% efficient buck converter: how much current comes from the battery?</li>
+</ol></div>
+
+<!-- BLOCK 8 -->
+<h2 class="block">Block 8 · Capstone: design the van node <span class="tag">60 min</span></h2>
+<p><b>Goal:</b> produce a complete paper design you can build after the trip, based on your camper plan.</p>
+
+<h3>Requirements</h3>
+<ol>
+  <li>Read Victron data (SmartShunt or MPPT) over <b>BLE</b>.</li>
+  <li>Control and read the <b>Truma Combi</b> via the CP plus <b>LIN</b> bus.</li>
+  <li><b>Temperatures:</b> cabin, outside, fridge (3× DS18B20).</li>
+  <li>A <b>backup battery voltage</b> via a divider.</li>
+  <li>A <b>relay</b> to switch the 5G hub off at low battery, <b>on the device</b>, so it works without Home Assistant.</li>
+  <li>Powered from the always-on 12V circuit and fused.</li>
+</ol>
+
+<h3>Your tasks (on paper)</h3>
+<ol>
+  <li><b>Block diagram:</b> boxes for battery, fuse, buck converter, ESP32, LIN transceiver, Truma panel, probes, relay, hub.</li>
+  <li><b>Pin map:</b> fill in the table below, using only "safe" pins from Block 3.</li>
+  <li><b>Wiring for each part:</b> supply voltage, GND, signal, and any pull-up or transceiver needed.</li>
+  <li><b>Power budget</b> for the node.</li>
+  <li><b>Parts list</b> with quantities.</li>
+  <li><b>Failure modes:</b> what happens if Wi-Fi drops, Home Assistant is off, or a probe disconnects? What should the relay do at boot?</li>
+</ol>
+
+<table>
+<tr><th style="width:28%">Function</th><th style="width:18%">ESP32 pin</th><th>Notes (voltage, pull-up, transceiver)</th></tr>
+<tr><td>1-Wire temperature bus</td><td></td><td></td></tr>
+<tr><td>Battery divider (ADC)</td><td></td><td></td></tr>
+<tr><td>LIN TX → transceiver</td><td></td><td></td></tr>
+<tr><td>LIN RX ← transceiver</td><td></td><td></td></tr>
+<tr><td>Relay module input</td><td></td><td></td></tr>
+<tr><td>Status LED (optional)</td><td></td><td></td></tr>
+<tr><td>BLE (Victron)</td><td>— (radio)</td><td></td></tr>
+</table>
+
+<div class="box">When you're back, compare your design with section 6 of <i>camper-integration.md</i> and the <code>truma_inetbox</code>
+project's wiring diagram. Then build it one part at a time on the bench: first temperature, then the divider, then the relay, then BLE, then LIN.</div>
+
+<!-- BLOCK 9 -->
+<h2 class="block">Block 9 · Review, answers and next steps <span class="tag">30 min</span></h2>
+
+<h3>Answers 1: landscape</h3>
+<ol>
+<li>An <b>ESP32</b> (or ESP32-C3), because it has built-in Wi-Fi, low cost and low power, and ESPHome gives it native Home Assistant support.</li>
+<li>It uses far more power (watts rather than under 1W), boots slowly, and an SD card can corrupt on power loss. It's also overkill for reading one device.</li>
+<li>5V on a 3.3V, non-5V-tolerant pin can damage the ESP32. Use a level shifter or a divider (for example 10k/20k: 5 × 20/30 = 3.33V).</li>
+</ol>
+
+<h3>Answers 2: electricity</h3>
+<ol>
+<li>(5 − 2.2) / 0.015 = 187 Ω → <b>220 Ω</b> (gives about 12.7 mA; the next value up is the safe choice).</li>
+<li>12.6 × 22/122 = <b>2.27V</b>; 11.8 × 22/122 = <b>2.13V</b>. That's a small difference, which is why ADC noise and calibration matter.</li>
+<li>4A × 8h = <b>32 Ah</b> per day; 32 × 12 ≈ <b>384 Wh</b>.</li>
+<li>It needs 12V, which a pin can't supply (pins are 3.3V), and the coil current (about 30–80 mA) is too high for a pin. The coil also makes a voltage spike when it switches off, which needs a flyback diode. Use a relay module or a MOSFET with a diode.</li>
+</ol>
+
+<h3>Answers 3: I/O</h3>
+<ol>
+<li><code>INPUT_PULLUP</code>. With the door open (switch open), the pin is pulled HIGH; when the door closes the switch, it reads LOW.</li>
+<li>Any <b>ADC1</b> pin, for example <b>GPIO 34</b> (input-only, ADC1, works with Wi-Fi on). Not an ADC2 pin.</li>
+<li>40% duty cycle; a <b>logic-level N-channel MOSFET</b> (gate driven by the 3.3V pin), with a flyback diode across the fan.</li>
+</ol>
+
+<h3>Answers 4: buses</h3>
+<ol>
+<li><b>1-Wire with DS18B20</b> probes (waterproof versions): one data wire, long runs are fine, each probe has a unique ID.</li>
+<li>Change one module's address (many have a jumper or solder pad for 0x76 or 0x77), put them on the ESP32's second I²C bus, or use an I²C multiplexer (TCA9548A).</li>
+<li><b>BLE:</b> no wires, and works with the existing devices. <b>VE.Direct (UART) cable:</b> wired and very reliable, no pairing keys, and not affected by Bluetooth range. It needs a cable per device and logic-level care.</li>
+<li>LIN uses 12V signal levels and a single-wire bus. The transceiver converts between 12V LIN and 3.3V logic, and protects the ESP32.</li>
+</ol>
+
+<h3>Answers 5: programming</h3>
+<ol>
+<li>During <code>delay()</code> the loop is stopped, so <code>digitalRead</code> isn't called; a short press can begin and end unseen.</li>
+<li>Add <code>lastBlink2</code> and <code>led2On</code>, then <code>if (now - lastBlink2 &gt;= 1300) { lastBlink2 = now; led2On = !led2On; digitalWrite(4, led2On); }</code>, plus <code>pinMode(4, OUTPUT)</code> in setup.</li>
+<li>Pseudo-code:
+<pre>if vbat &lt; 12.0:  if lowSince == 0: lowSince = now
+                 if now - lowSince &gt; 5 min: relay OFF
+else:            lowSince = 0
+if vbat &gt; 12.6:  relay ON</pre>
+Two thresholds give <b>hysteresis</b>. With one threshold, the relay would chatter on and off as the voltage bounces when the load is removed.</li>
+</ol>
+
+<h3>Answers 6: ESPHome</h3>
+<ol>
+<li>Add a second <code>- platform: dallas_temp</code> entry with <code>address: 0x…</code>. You need each probe's 64-bit address: ESPHome prints the addresses it finds in the logs at boot.</li>
+<li><b>On the ESP32</b>: it works when Home Assistant or Wi-Fi is down, and that's what a protection function needs. In Home Assistant it's easier to change and can be more complex. Best: the protection on the device, with a notification from Home Assistant.</li>
+<li>To keep passwords out of files you share or commit. <code>secrets.yaml</code> stays private.</li>
+</ol>
+
+<h3>Answers 7: power</h3>
+<ol>
+<li><b>No.</b> 20V is too close to cranking spikes. Choose a converter rated for <b>8–36V</b> input (common "automotive" bucks) with surge protection.</li>
+<li>Upper figures: 30 + 12 + 2 = 44 Ah per day. Usable: 200 × 70% = 140 Ah. 140 / 44 ≈ <b>3.2 days</b>.</li>
+<li>Output power = 5 × 2 = 10W. Input power = 10 / 0.9 ≈ 11.1W. Current = 11.1 / 12 ≈ <b>0.93A</b>.</li>
+</ol>
+
+<h3>A suggested capstone pin map</h3>
+<table>
+<tr><th>Function</th><th>Pin</th><th>Notes</th></tr>
+<tr><td>1-Wire temperatures</td><td>GPIO 4</td><td>4.7 kΩ pull-up to 3.3V; probes on 3.3V</td></tr>
+<tr><td>Battery divider</td><td>GPIO 34</td><td>100k/22k + 100 nF; ADC1, input-only</td></tr>
+<tr><td>LIN TX</td><td>GPIO 17</td><td>To transceiver TXD (UART2)</td></tr>
+<tr><td>LIN RX</td><td>GPIO 16</td><td>From transceiver RXD (UART2)</td></tr>
+<tr><td>Relay</td><td>GPIO 26</td><td>Relay module rated for 3.3V logic; choose the default state at boot carefully</td></tr>
+<tr><td>Status LED</td><td>GPIO 2</td><td>On-board LED on many DevKits (strapping pin: output only, fine)</td></tr>
+</table>
+<p class="small">Check the <code>truma_inetbox</code> documentation for its recommended pins and transceiver wiring before building. Some setups use different UART pins.</p>
+
+<h3>Starter kit to buy when you're back</h3>
+<table>
+<tr><th>Item</th><th>Why</th></tr>
+<tr><td>2–3 × ESP32 DevKitC (classic or S3)</td><td>One for the bench, one for the van, one spare</td></tr>
+<tr><td>Breadboard, jumper wires, resistor kit, LEDs, buttons</td><td>Blocks 2–5 practice</td></tr>
+<tr><td>3–5 × DS18B20 waterproof probes</td><td>Van temperatures</td></tr>
+<tr><td>BME280 or SHT31 module</td><td>Learning I²C; humidity (useful against condensation)</td></tr>
+<tr><td>Relay module (3.3V-compatible) and a logic-level MOSFET module</td><td>Switching loads</td></tr>
+<tr><td>Automotive buck converter, 8–36V in, 5V out</td><td>Van power</td></tr>
+<tr><td>TJA1020 LIN transceiver module</td><td>Truma (CP plus only)</td></tr>
+<tr><td>Cheap multimeter</td><td>The most useful tool of all</td></tr>
+</table>
+
+<h3>Next steps</h3>
+<ol>
+<li>Bench: blink an LED and read a button (Block 5), then a DS18B20 in ESPHome (Block 6).</li>
+<li>Add the battery divider and calibrate it against the multimeter.</li>
+<li>Add Victron BLE, then the relay with on-device hysteresis.</li>
+<li>Identify the Truma panel; if it's a CP plus, build the LIN interface.</li>
+<li>Move it to the van in an enclosure, on the fused always-on circuit.</li>
+</ol>
+
+</body>
+</html>
