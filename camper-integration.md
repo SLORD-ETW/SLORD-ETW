@@ -35,7 +35,7 @@ entertainment and a single dashboard**, with **no paid connectivity plans**.
 | 5G hub | ✅ Generic rebadged Chinese CPE (branded splash screen) | 🔧 Model/chipset, 12V input range, LAN port, SIM lock |
 | Heater | ✅ Truma Combi D 6 (diesel heating + hot water) | 🔧 Panel type: CP classic / CP plus / iNet X |
 | Victron | ✅ No GX device | 🔧 List devices (SmartShunt, MPPT, Orion, inverter…) and ports (Bluetooth / VE.Direct) |
-| Vehicle | ✅ Mercedes Sprinter (W907-style dash) | – |
+| Vehicle | ✅ **Mercedes Sprinter W907, 4WD** (3rd gen, 2018+) | – |
 | Head unit | ✅ 10.1" budget quad-core, model **K2401P**, sold as "Android 15", 4+64 GB, wireless CarPlay/AA, GPS, Wi-Fi. USB updater app V3.7.6. On the hub's Wi-Fi (`192.168.0.x`) | ✅ CPU-Z: 4× Cortex-A53 1.8 GHz, PowerVR GE8300, **real Android 10 (API 29)**, 32-bit, patch 2021-01. 🔧 Exact chip name, MCU version. Limited settings, voice broken, mic not switchable, weak Bluetooth |
 | Apple TV | ❓ ~15 years old | 🔧 Model number on underside |
 | TV / screen | ❓ | 🔧 Size, 12V or 230V, 4K or HD |
@@ -342,6 +342,7 @@ Confirmed hardware/firmware identity:
 **Vehicle / CAN profile** (from `canconfig.xml` on the file share):
 - CAN decoder = **"Oudi"**, protocol family **2E**, UART at **38400 baud** (matches the live `du <- 2E 08 ...` packets in the unit's Debug→Log monitor; those carry the RTC clock, etc.)
 - Profile: **Benz Sprinter "2006–2018 (2nd gen / W906)"** — this profile only appeared *after* a firmware update.
+- ⚠️ **Generation mismatch:** the van is a **W907 (3rd gen)**, but the only Sprinter profile the unit offers is **W906 (2nd gen)**. That's why climate/reverse don't integrate (next line) — expected, not a fault. No W907 profile is available on this firmware; leave it on W906 for the clock/basic data and get vehicle data elsewhere.
 - Flags: `hasAir:false`, `hasReverseControlSystem:false` → climate/reverse not integrated via CAN.
 - ⚠️ For Home Assistant vehicle data, don't tap this UART (the head unit owns it). Use a separate OBD-II BLE dongle or CAN reader.
 
@@ -439,6 +440,7 @@ Rather than plug the iPhone in each drive, leave a **cheap used Android phone in
 | **Pixel 7a** | Best GPS + voice | Stronger GPS reputation, clean "Hey Google", eSIM, and an **Android-15 charge limit**. Costs more; only worth it if GPS/voice is a priority. |
 
 - **GPS reality check:** for road nav, AA **map-matches you to the road**, so dual-band (L1+L5) GNSS barely shows — it only helps walking/off-road/urban canyons. The A34's GPS is fine for van use. To check any actual unit, install **GPSTest** and look for **L5 / E5a** in the carrier-frequency column (beats any spec sheet).
+- **4WD / off-road:** off-road there's no road to map-match to, so raw GPS matters *more* — but dual-band's real benefit is **multipath rejection in canyons**, which this van won't see. Open-sky off-road (tracks, moorland) gives a good single-band fix anyway, so the A34 is fine. Off-grid, use **offline maps (OsmAnd / Organic Maps)** on the phone, not Android Auto — AA is road/data-centric; offline apps use the raw GPS directly and work with the 5G hub off.
 - **eSIM bonus:** load a cheap **data-only eSIM** as backup internet, so nav still works if the 5G hub is ever off — no physical SIM needed. (Second physical slot is usually hybrid: nano-SIM *or* microSD, not both.)
 
 **Power — don't trust the wiring, let the phone self-limit:**
