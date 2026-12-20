@@ -35,7 +35,19 @@ cd always-on/macos && chmod +x install.sh && ./install.sh ~/Projects
 
 Log: `~/Library/Logs/claude-rc.log`. `caffeinate` stops the Mac sleeping while the service runs.
 
-## Linux
+## Linux (MX Linux / no systemd): cron + tmux
+
+MX Linux boots with sysvinit by default, so use cron:
+
+```bash
+sudo apt install tmux
+cd always-on/linux && chmod +x *.sh && ./install-cron.sh ~/Projects
+```
+
+Every 5 minutes, and at boot, cron checks that `claude remote-control` is running in a tmux session and starts it if not.
+Watch it with `tmux attach -t claude-rc` (detach with Ctrl+B then D). Log: `~/.cache/claude-rc.log`.
+
+## Linux with systemd
 
 ```bash
 cd always-on/linux && chmod +x install.sh && ./install.sh ~/Projects
