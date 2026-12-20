@@ -352,7 +352,7 @@ Confirmed hardware/firmware identity:
 
 | Method | Result |
 |---|---|
-| Developer options (tap Build number ×7) | **Password-locked** ("Please Input Password") |
+| Developer options (tap Build number ×7) | ✅ **Unlocked with `345543`** — confirmed working (was "Please Input Password") |
 | `need_enable_console` empty file on USB (known NWD trick) | **No effect**, even after reboot with stick inserted |
 | USB-A ↔ USB-A cable + `adb devices` | Empty — **port is host-only** (a `filter_usb` sysfs node exists, may be why) |
 | Network scan (`nmap -p-`) | Only ports 3152 / 14035 / 57677 open; **5555 closed**. Those three are vendor services, **not** ADB (adb shows `offline`) |
@@ -360,7 +360,9 @@ Confirmed hardware/firmware identity:
 | vendor.img inspection | **Stock Allwinner**, no `nwd` customisation → console/adb gate is elsewhere |
 | system.img inspection | No adb/console trigger in `init.rc`; `nwd` settings/factory app is in the **product** partition |
 
-**Candidate factory/developer passwords** (community-reported for K2401/NWD; unverified — try in the password box): `345543` (dev-options input), `16176699` + `1617` (factory), `111333` (UI/style), `7890`, `8888`, `1234`, `0000`; some NWD firmware also accepts **today's date** as `YYYY.MM.DD` or `7890`+current hour.
+**✅ Confirmed dev-options password: `345543`** — unlocks **Developer options** after tapping Build number ×7 (verified on this K2401P, Dec 2026).
+
+**Other candidate factory/developer passwords** (community-reported for K2401/NWD; unverified — try in the relevant box): `16176699` + `1617` (factory), `111333` (UI/style), `7890`, `8888`, `1234`, `0000`; some NWD firmware also accepts **today's date** as `YYYY.MM.DD` or `7890`+current hour.
 
 **Firmware package internals** (Allwinner "sunxi" OTA, ~1.1 GB zip). Reusable extraction recipe on a Linux laptop:
 ```bash
@@ -398,7 +400,7 @@ The `need_enable_console` USB file is meant to set that property to 1 but did **
 
 **Fallbacks:** the factory/developer password from the eBay seller, or decompile the nwd settings/car app (`pout/app/SettingsSetup`, `pout/priv-app/SettingsIntelligence`) to read the password check.
 
-**Status:** ADB not yet enabled, but the path is clear and promising. **ADB is only needed for debloating** — SmartTube, Victron, maps and the custom boot logo all work without it.
+**Status:** ✅ **Developer options now unlocked** (`345543`). Next test: inside Developer options, turn on **USB debugging** / **ADB over network** and try `adb connect <head-unit-ip>:5555` — if the firmware honours it, that's a simpler route to ADB than the factory-config import. (Earlier scans showed 5555 closed, so this may still need the `persist.sys.nwd.console.enable=1` import; worth re-checking now that dev options are reachable.) **ADB is only needed for debloating** — SmartTube, Victron, maps and the custom boot logo all work without it.
 
 ### Bluetooth (head unit) — no usable Android radio
 
