@@ -1,0 +1,14 @@
+# systemd user service. install.sh fills in __WORKDIR__ and __CLAUDE__.
+[Unit]
+Description=Claude Code Remote Control (always on)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=__WORKDIR__
+ExecStart=__CLAUDE__ remote-control
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target

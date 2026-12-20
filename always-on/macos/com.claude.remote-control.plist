@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- install.sh fills in __WORKDIR__, __CLAUDE__, __HOME__ and __PATH__ -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.claude.remote-control</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string>
+    <string>-is</string>
+    <string>__CLAUDE__</string>
+    <string>remote-control</string>
+  </array>
+  <key>WorkingDirectory</key><string>__WORKDIR__</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>__PATH__</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>15</integer>
+  <key>StandardOutPath</key><string>__HOME__/Library/Logs/claude-rc.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Logs/claude-rc.log</string>
+</dict>
+</plist>
