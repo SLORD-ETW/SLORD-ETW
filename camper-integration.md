@@ -424,6 +424,34 @@ These NWD units are flaky, and piling on apps invites breakage. Treat the head u
 - **The Fire HD 8 tablet is the real smart panel** (always-on HA dashboard, SmartTube, etc.) — far more stable.
 - Keep head-unit installs minimal (Gboard, the CarPlay module, a browser; optionally VictronConnect/SmartTube). Less to rebuild after a reset.
 
+### Dedicated Android Auto phone (chosen approach)
+
+Rather than plug the iPhone in each drive, leave a **cheap used Android phone in the dash as the permanent Android Auto source**. The iPhone never connects, so **CarPlay is never used**.
+
+- **Why avoid CarPlay specifically:** once connected it pulls the phone into a locked "car" state and can override its behaviour — suppressing notifications, grabbing audio focus, and stepping on background apps (e.g. it can kill a bike-alarm app that needs to stay alive). Android Auto is a lighter *projection* layer that leaves the phone more itself.
+- **Wireless AA is available** — the K2401P does wireless CarPlay **and** Android Auto (see Findings). So the phone can sit in the dash with no cable; it just needs to be **Android 11/12+** for wireless AA. You never look at the phone's own screen — maps/media show on the head unit.
+
+**Phone choice:**
+
+| Option | For | Notes |
+|---|---|---|
+| **Samsung Galaxy A34 5G** (`SM-A346B`) ⭐ value | Set-and-forget | Android 13+, 5 GHz Wi-Fi, decent GPS, long updates, **eSIM-capable** (UK model). Has **"Protect battery"** charge cap — the key feature here. ~£95 refurb. |
+| **Pixel 7a** | Best GPS + voice | Stronger GPS reputation, clean "Hey Google", eSIM, and an **Android-15 charge limit**. Costs more; only worth it if GPS/voice is a priority. |
+
+- **GPS reality check:** for road nav, AA **map-matches you to the road**, so dual-band (L1+L5) GNSS barely shows — it only helps walking/off-road/urban canyons. The A34's GPS is fine for van use. To check any actual unit, install **GPSTest** and look for **L5 / E5a** in the carrier-frequency column (beats any spec sheet).
+- **eSIM bonus:** load a cheap **data-only eSIM** as backup internet, so nav still works if the 5G hub is ever off — no physical SIM needed. (Second physical slot is usually hybrid: nano-SIM *or* microSD, not both.)
+
+**Power — don't trust the wiring, let the phone self-limit:**
+- The unit **sleeps rather than powers off**, so a USB port on it may stay **live in standby** → a plugged-in phone would trickle at 100% 24/7. Going wireless instead means the phone needs its **own ignition-switched USB socket** (the CBE panel sockets are mostly permanent-live — confirm one dies when parked).
+- Either way, **turn on the charge cap** (Samsung "Protect battery" 85%, or Pixel Android-15 limit) and the standby-power quirk stops mattering.
+- **Heat:** shade/ventilate it in the dash shelf even when off. **Long gaps:** if the van sits for weeks, leave it in airplane/low-power so it doesn't deep-discharge.
+
+**Microphone — use the phone's mic, bypass the head unit's:**
+- The K2401P mic is the broken bit (wired to the BT phone module only; Android BT dead; voice unreliable). Don't depend on it.
+- **Enable "Hey Google" / Voice Match on the phone** → it listens on its *own* good mic; audio out still goes to the van speakers via AA. The head unit becomes just a screen + speakers.
+- If road noise swamps the phone mic, add a **cheap USB-C external mic** (or clip-on) to the phone — far simpler than wiring a mic into the flaky head unit.
+- **Fallback** (only if you want AA's native on-screen voice button): a **USB microphone into the head unit** so its Android has a working input. Try the phone-mic route first.
+
 ---
 
 ## 9. Entertainment
