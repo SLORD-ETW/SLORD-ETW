@@ -32,7 +32,7 @@ entertainment and a single dashboard**, with **no paid connectivity plans**.
 
 | Item | Status | Details / to do |
 |---|---|---|
-| 5G hub | ✅ Generic rebadged Chinese CPE (branded splash screen) | 🔧 Model/chipset, 12V input range, LAN port, SIM lock |
+| 5G hub | ✅ Vodafone 5G Mobile Hotspot (ZTE MU5001), 5V 3A USB-C, LAN port, built-in battery | 🔧 SIM lock, address reservation, restart after a flat battery |
 | Heater | ✅ Truma Combi D 6 (diesel heating + hot water) | 🔧 Panel type: CP classic / CP plus / iNet X |
 | Victron | ✅ No GX device | 🔧 List devices (SmartShunt, MPPT, Orion, inverter…) and ports (Bluetooth / VE.Direct) |
 | Vehicle | ✅ Mercedes Sprinter (W907-style dash) | – |
@@ -76,17 +76,19 @@ entertainment and a single dashboard**, with **no paid connectivity plans**.
 ## 3. Network: 5G hub
 
 ### Checks
-- [ ] **Model/chipset:** label underneath, or admin page *About / Device info* (try `192.168.0.1`, `192.168.1.1`, `192.168.8.1`). The original OEM model can unlock better settings/firmware.
+- [x] **Model:** ZTE MU5001, sold by Vodafone (from the label). Published specs: gigabit LAN port, USB-C, external antenna port, Wi-Fi 6, 4,500 mAh built-in battery.
 - [ ] **Splash screen / captive portal:** look for a setting to disable it. If it can't be removed it only affects a browser's first page, not the Fire Stick, Victron or Home Assistant.
-- [ ] **Power input:** usually 12V DC barrel. Battery voltage swings ~11.5–14.6V, so confirm the accepted range or fit a **12V regulated DC-DC converter**. Fuse the feed.
-- [ ] **LAN port:** use Ethernet for the Pi if possible (more reliable than Wi-Fi).
+- [ ] **Power input:** 5V, up to 3A, over USB-C. **Never connect it to 12V directly.** Use a fused automotive 12V to 5V 3A converter.
+- [ ] **Restart test:** let it run flat, restore power, and see whether it turns itself on.
+- [ ] **Battery and heat:** the lithium battery is not user-removable. Mount the hub in the open, away from sun and heaters, and stop using it if it swells.
+- [ ] **LAN port:** use it for the travel router (or the Pi), which is more reliable than Wi-Fi.
 - [ ] **SIM lock:** confirm it takes any network's SIM.
 - [ ] **DHCP reservations:** give the Pi, ESP32, head unit and Fire Stick fixed addresses, if supported.
 
 ### Notes
 - Mobile networks use **CGNAT**, so **port forwarding won't work**. See [section 7](#7-remote-access-tailscale).
 - Power draw ~8–15W ≈ **15–25 Ah/day** if left on 24/7. Consider auto-off at low battery.
-- 💡 *Optional later:* a GL.iNet travel router behind the hub gives a proper interface, DHCP reservations and built-in Tailscale. The hub then just supplies the 5G connection.
+- ⭐ **Recommended:** a GL.iNet travel router (e.g. Beryl AX), cabled to the hub's LAN port. It keeps the van's devices on one network, with or without internet, and can use home Wi-Fi when parked. The hub then just supplies the 5G connection. Check failover and Tailscale support before buying.
 
 ---
 
@@ -325,7 +327,7 @@ Prices approximate. Only buy after the checks above.
 | 12V regulated DC-DC converter | Hub (and TV if needed) | £10–20 | If hub needs it |
 | USB microphone | Voice for Android apps on head unit | £10 | Optional |
 | VE.Direct USB cables | Option C only | £15–30 each | Optional |
-| GL.iNet travel router | Better network features | £30–80 | Optional |
+| GL.iNet travel router | Local network that works without internet, several internet sources | Check price | Recommended |
 | 12V relay module | Auto-off at low battery | £5 | Optional |
 
 ---
@@ -355,7 +357,7 @@ Prices approximate. Only buy after the checks above.
 
 ## 14. Open questions
 
-- [ ] 5G hub model / chipset, 12V range, LAN port, SIM lock
+- [ ] 5G hub (ZTE MU5001): SIM lock, address reservation, restart after a flat battery
 - [ ] Truma panel type (CP classic / CP plus / iNet X)
 - [ ] Victron device list and ports
 - [ ] Head unit real SoC, Android version, MCU version
